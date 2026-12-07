@@ -173,7 +173,7 @@ export default function AppSidebar({ app, info }: AppSidebarProps) {
             </Button>
           </Link>
           <ShareButton className={"w-full"} />
-          <Link href="/" passHref className="block">
+          <Link href="/" prefetch={false} passHref className="block">
             <Button className="w-full" icon={<ArrowLeftRegular />}>
               Back to app list
             </Button>

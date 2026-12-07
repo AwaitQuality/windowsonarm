@@ -95,7 +95,13 @@ const TitleCell: React.FC<TitleCellProps> = ({ item, onUpvoteClick }) => {
         </div>
       }
     >
-      <Link href={`/${item.id}`} className={styles.stretchedLink}>
+      <Link
+        href={`/${item.id}`}
+        // 40 rows per page: viewport prefetching would fire up to 40 Worker
+        // requests per homepage visit, each a full render on the free plan.
+        prefetch={false}
+        className={styles.stretchedLink}
+      >
         {item.title}
       </Link>
     </TableCellLayout>
