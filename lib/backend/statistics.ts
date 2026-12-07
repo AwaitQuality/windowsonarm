@@ -1,4 +1,4 @@
-import { unstable_cache } from "next/cache";
+import { cached } from "@/lib/backend/cache";
 import getPrisma from "@/lib/db/prisma";
 import { getCloudflareContext } from "@opennextjs/cloudflare";
 
@@ -6,6 +6,11 @@ import { getCloudflareContext } from "@opennextjs/cloudflare";
 interface DailyPostCountRow {
   day: string;
   count: number;
+}
+
+interface TagCountRow {
+  tag: string;
+  count: number | bigint;
 }
 
 export type StatisticsPayload = Awaited<ReturnType<typeof computeStatistics>>;
@@ -54,28 +59,24 @@ const computeStatistics = async () => {
     };
   });
 
-  // Get most viewed apps using Prisma's aggregation
+  // Most viewed apps, read from the denormalised `views_count` (indexed).
+  // Ordering by `views: { _count }` made Prisma count the whole View table
+  // twice per run — about 826k rows read every time, which alone used up the
+  // free plan's 5M daily D1 reads in six runs.
   const mostViewedApps = await prisma.post.findMany({
     select: {
       title: true,
-      _count: {
-        select: {
-          views: true,
-        },
-      },
+      views_count: true,
     },
     orderBy: {
-      views: {
-        _count: "desc",
-      },
+      views_count: "desc",
     },
     take: 5,
   });
 
-  // Format most viewed apps
   const formattedMostViewedApps = mostViewedApps.map((app) => ({
     title: app.title,
-    view_count: app._count.views,
+    view_count: app.views_count,
   }));
 
   // Get recent activity counts
@@ -153,27 +154,20 @@ const computeStatistics = async () => {
       : 0,
   }));
 
-  // Get top tags
-  const topTags = await prisma.tag.findMany({
-    select: {
-      name: true,
-      _count: {
-        select: {
-          posts: true,
-        },
-      },
-    },
-    orderBy: {
-      posts: {
-        _count: "desc",
-      },
-    },
-    take: 10,
-  });
+  // Top tags, counted straight off the join table. Prisma's relation-count
+  // ordering joined Post to _PostToTag twice to get the same numbers.
+  const topTags = await prisma.$queryRaw<TagCountRow[]>`
+    SELECT "Tag"."name" AS "tag", COUNT(*) AS "count"
+    FROM "_PostToTag"
+    JOIN "Tag" ON "Tag"."id" = "_PostToTag"."B"
+    GROUP BY "_PostToTag"."B"
+    ORDER BY "count" DESC
+    LIMIT 10
+  `;
 
-  const formattedTopTags = topTags.map((tag) => ({
-    tag: tag.name,
-    count: tag._count.posts,
+  const formattedTopTags = topTags.map((row) => ({
+    tag: row.tag,
+    count: Number(row.count),
   }));
 
   // Get review statistics
@@ -235,27 +229,23 @@ const computeStatistics = async () => {
     avg_rating: Math.round((aggregate._avg.rating ?? 0) * 10) / 10,
   }));
 
-  // Get upvote statistics
+  // Most upvoted apps, from the denormalised `upvotes_count` (indexed) for the
+  // same reason as the view ranking above: the relation count scanned every
+  // Upvote row twice.
   const upvoteStats = await prisma.post.findMany({
     select: {
       title: true,
-      _count: {
-        select: {
-          upvotes: true,
-        },
-      },
+      upvotes_count: true,
     },
     orderBy: {
-      upvotes: {
-        _count: "desc",
-      },
+      upvotes_count: "desc",
     },
     take: 5,
   });
 
   const formattedUpvoteStats = upvoteStats.map((app) => ({
     title: app.title,
-    upvotes: app._count.upvotes,
+    upvotes: app.upvotes_count,
   }));
 
   return {
@@ -289,6 +279,6 @@ const computeStatistics = async () => {
  * one per visitor. Requires the R2-backed incremental cache configured in
  * open-next.config.ts — with the default "dummy" cache this would be a no-op.
  */
-export const getStatistics = unstable_cache(computeStatistics, ["statistics"], {
+export const getStatistics = cached(computeStatistics, ["statistics"], {
   revalidate: 300,
 });
