@@ -3,9 +3,9 @@ import getPrisma from "@/lib/db/prisma";
 import { getCloudflareContext } from "@opennextjs/cloudflare";
 import { InfoResponse } from "@/lib/backend/response/info/InfoResponse";
 import { PENDING_STATUS_ID } from "@/lib/schemas/post";
-import { unstable_cache } from "next/cache";
+import { cached } from "@/lib/backend/cache";
 
-export const getInfo = unstable_cache(
+export const getInfo = cached(
   async (): Promise<InfoResponse> => {
     const { env } = await getCloudflareContext({ async: true });
 

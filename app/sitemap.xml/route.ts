@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import getPrisma from "@/lib/db/prisma";
 import { getCloudflareContext } from "@opennextjs/cloudflare";
 import { PENDING_STATUS_ID } from "@/lib/schemas/post";
-import { unstable_cache } from "next/cache";
+import { cached } from "@/lib/backend/cache";
 
 const BASE_URL = "https://windowsonarm.org";
 
@@ -80,7 +80,7 @@ function generateSiteMap(
  * request scans the whole Post and BlogPost tables. One hour of caching makes
  * that one scan per hour instead of one per crawl.
  */
-const getSitemapEntries = unstable_cache(
+const getSitemapEntries = cached(
   async () => {
     const { env } = await getCloudflareContext({ async: true });
     const prisma = getPrisma(env.DB);
