@@ -2,7 +2,9 @@
 # Workers deployment via @opennextjs/cloudflare (replaces the former
 # Cloudflare Pages + @cloudflare/next-on-pages setup).
 name = "windowsonarm-cf"
-main = ".open-next/worker.js"
+# worker/entry.ts wraps the handler OpenNext generates into .open-next/worker.js:
+# it adds the signed-out edge cache, view counting and the hourly View trim.
+main = "worker/entry.ts"
 compatibility_date = "2025-03-25"
 compatibility_flags = ["nodejs_compat", "global_fetch_strictly_public"]
 
@@ -17,6 +19,15 @@ routes = [
   { pattern = "windowsonarm.org/*", zone_name = "windowsonarm.org" },
   { pattern = "www.windowsonarm.org/*", zone_name = "windowsonarm.org" },
 ]
+
+# Lets the edge cache key pages by deployment: HTML rendered by an older
+# deployment points at chunk files the new one no longer serves.
+[version_metadata]
+binding = "CF_VERSION_METADATA"
+
+# Hourly View-table trim (worker/views.ts). Off the hour to avoid the :00 rush.
+[triggers]
+crons = ["17 * * * *"]
 
 [assets]
 directory = ".open-next/assets"

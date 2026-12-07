@@ -20,7 +20,7 @@ export async function generateMetadata(
   }
 ): Promise<Metadata> {
   const params = await props.params;
-  const app = await getAppById(params.id, false);
+  const app = await getAppById(params.id);
 
   // Pending submissions must not leak their title through metadata either.
   if (app && app.effective_status_id === PENDING_STATUS_ID) {
