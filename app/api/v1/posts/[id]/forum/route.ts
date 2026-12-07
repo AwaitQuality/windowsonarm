@@ -4,7 +4,7 @@ import { getCloudflareContext } from "@opennextjs/cloudflare";
 import ErrorResponse from "@/lib/backend/response/ErrorResponse";
 import { auth } from "@clerk/nextjs/server";
 import { PENDING_STATUS_ID } from "@/lib/schemas/post";
-import { unstable_cache } from "next/cache";
+import { cached } from "@/lib/backend/cache";
 import {
   avatarUrl,
   createForumThread,
@@ -48,7 +48,7 @@ const forumJson = (body: ForumResponse) => {
  * that, and previously every visitor to an app page paid the full round-trip —
  * including the archived-thread wake-up, which sleeps for a second.
  */
-const getForumThread = unstable_cache(
+const getForumThread = cached(
   async (
     appId: string,
   ): Promise<

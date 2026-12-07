@@ -42,7 +42,7 @@ const Navigation = ({ className, ...props }: NavigationProps) => {
             <MenuPopover>
               <MenuList className="w-64">
                 <MenuItem>
-                  <Link href="/" className="w-full">
+                  <Link href="/" prefetch={false} className="w-full">
                     <div className="flex items-center gap-2 w-full">
                       <Home size={16} />
                       <span>Home</span>
@@ -50,7 +50,7 @@ const Navigation = ({ className, ...props }: NavigationProps) => {
                   </Link>
                 </MenuItem>
                 <MenuItem>
-                  <Link href="/statistics" className="w-full">
+                  <Link href="/statistics" prefetch={false} className="w-full">
                     <div className="flex items-center gap-2 w-full">
                       <ChartMultipleRegular />
                       <span>Statistics</span>
@@ -74,14 +74,14 @@ const Navigation = ({ className, ...props }: NavigationProps) => {
                   </Link>
                 </MenuItem>
                 <MenuItem>
-                  <Link href="/privacy-policy" className="w-full">
+                  <Link href="/privacy-policy" prefetch={false} className="w-full">
                     <div className="flex items-center gap-2 w-full">
                       <span>Privacy Policy</span>
                     </div>
                   </Link>
                 </MenuItem>
                 <MenuItem>
-                  <Link href="/terms-of-service" className="w-full">
+                  <Link href="/terms-of-service" prefetch={false} className="w-full">
                     <div className="flex items-center gap-2 w-full">
                       <span>Terms of Service</span>
                     </div>
@@ -97,7 +97,7 @@ const Navigation = ({ className, ...props }: NavigationProps) => {
                 </MenuItem>
                 {isLoaded && !isSignedIn && (
                   <MenuItem>
-                    <Link href="/auth/signin" className="w-full">
+                    <Link href="/auth/signin" prefetch={false} className="w-full">
                       <div className="flex items-center gap-2 w-full">
                         <span>Sign in</span>
                       </div>
@@ -109,7 +109,9 @@ const Navigation = ({ className, ...props }: NavigationProps) => {
           </Menu>
         </div>
         <div className={"hidden sm:flex gap-2 flex-wrap"}>
-          <Link href="/" passHref>
+          {/* No prefetching: every page renders this bar, and each prefetch of a
+              dynamic route is another full Worker render on the free plan. */}
+          <Link href="/" prefetch={false} passHref>
             <Button
               icon={<Home size={20} />}
               appearance={pathname === "/" ? "primary" : "secondary"}
@@ -117,7 +119,7 @@ const Navigation = ({ className, ...props }: NavigationProps) => {
               Home
             </Button>
           </Link>
-          <Link href="/statistics" passHref>
+          <Link href="/statistics" prefetch={false} passHref>
             <Button
               icon={<ChartMultipleRegular />}
               appearance={pathname === "/statistics" ? "primary" : "secondary"}
@@ -138,10 +140,10 @@ const Navigation = ({ className, ...props }: NavigationProps) => {
         </div>
         <div className={"flex gap-4 items-center ml-auto"}>
           <div className="hidden sm:flex text-xs space-x-2 mr-4">
-            <Link href="/privacy-policy" passHref>
+            <Link href="/privacy-policy" prefetch={false} passHref>
               <FluentLink>Privacy Policy</FluentLink>
             </Link>
-            <Link href="/terms-of-service" passHref>
+            <Link href="/terms-of-service" prefetch={false} passHref>
               <FluentLink>Terms of Service</FluentLink>
             </Link>
           </div>
@@ -156,7 +158,7 @@ const Navigation = ({ className, ...props }: NavigationProps) => {
           </ClerkLoading>
           {isLoaded && isSignedIn && <AdminUserButton />}
           {isLoaded && !isSignedIn && (
-            <Link href="/auth/signin" className="hidden sm:inline-block">
+            <Link href="/auth/signin" prefetch={false} className="hidden sm:inline-block">
               <Button>Sign in</Button>
             </Link>
           )}

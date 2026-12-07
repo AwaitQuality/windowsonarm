@@ -37,7 +37,10 @@ export async function GET(
         effective_status: true,
         tags: true,
         status_votes: { select: { user_id: true, status_id: true } },
-        _count: { select: { reviews: true, upvotes: true, views: true } },
+        // Only reviews are counted live. Upvotes and views come from the
+        // denormalised counters below: a relation `_count` makes Prisma group the
+        // whole Upvote / View table (~400k rows) to answer for one post.
+        _count: { select: { reviews: true } },
       },
     });
 
@@ -49,6 +52,11 @@ export async function GET(
 
     return DataResponse.json({
       ...post,
+      _count: {
+        reviews: post._count.reviews,
+        upvotes: post.upvotes_count,
+        views: post.views_count,
+      },
       user: post.user_id ? (userMap.get(post.user_id) ?? null) : null,
       vote_tally: tallyVotes(post.status_votes, post.user_id, post.status_hint),
     });
