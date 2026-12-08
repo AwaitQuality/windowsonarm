@@ -60,8 +60,16 @@ const ContributeButton: React.FC<ContributeButtonProps> = ({ query }) => {
 
   const onSubmit = async (values: CreatePostInput) => {
     try {
+      // The icon is optional, so a failed upload must not throw away the rest
+      // of the request: post without it and say so.
+      let iconUploadError: string | null = null;
+
       if (selectedFile) {
-        values.icon_url = (await upload()) ?? values.icon_url;
+        try {
+          values.icon_url = (await upload()) ?? values.icon_url;
+        } catch (error) {
+          iconUploadError = (error as Error).message;
+        }
       }
 
       const response = await aqApi.post<{ id: string }>("/api/v1/posts", values);
@@ -78,6 +86,13 @@ const ContributeButton: React.FC<ContributeButtonProps> = ({ query }) => {
         "Your application has been posted successfully. Approval may take up to one week. You will not be notified of the status of your application.",
         "success"
       );
+      if (iconUploadError) {
+        notify(
+          "Icon was not uploaded",
+          `Your application was posted without its icon: ${iconUploadError}`,
+          "warning"
+        );
+      }
       setDialogOpen(false);
 
       router.push(`/${response.data.id}`);
