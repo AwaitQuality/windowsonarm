@@ -4,11 +4,7 @@ import React, { useState, useEffect } from "react";
 import { Container } from "@/components/ui/container";
 import {
   Card,
-  Text,
   Caption1,
-  Display,
-  makeStyles,
-  tokens,
   Button,
   Dialog,
   DialogSurface,
@@ -30,7 +26,6 @@ import { BlogPost } from "@/lib/types/prisma/prisma-types";
 // Below-the-fold comment widget that injects its own iframe: no reason to ship
 // it in the page bundle.
 const Giscus = dynamic(() => import("@giscus/react"), { ssr: false });
-import Navigation from "@/components/navigation";
 import Link from "next/link";
 import { useUser } from "@clerk/nextjs";
 import { CreateBlogPost } from "@/components/blog/create-blog-post";
@@ -53,25 +48,11 @@ interface BlogPostContentProps {
   };
 }
 
-// Add styles for better typography control
-const useStyles = makeStyles({
-  heroTitle: {
-    fontSize: tokens.fontSizeHero900,
-    lineHeight: tokens.lineHeightHero900,
-    fontWeight: tokens.fontWeightBold,
-    "@media (min-width: 768px)": {
-      fontSize: tokens.fontSizeHero1000,
-      lineHeight: tokens.lineHeightHero1000,
-    },
-  },
-});
-
 export default function BlogPostContent({ post }: BlogPostContentProps) {
   const { user } = useUser();
   const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
   const isAdmin = user?.publicMetadata?.role === "admin";
-  const styles = useStyles();
   const router = useRouter();
   const { notify } = useToast();
   const queryClient = useQueryClient();
@@ -99,7 +80,7 @@ export default function BlogPostContent({ post }: BlogPostContentProps) {
         className={`relative ${
           post.image_url
             ? "bg-neutral-900"
-            : "bg-gradient-to-r from-blue-800 to-blue-950"
+            : "bg-[var(--colorBrandBackground2)]"
         }`}
       >
         {post.image_url && (
@@ -119,21 +100,24 @@ export default function BlogPostContent({ post }: BlogPostContentProps) {
           </>
         )}
 
-        {/* Navigation - now inside the header */}
-        <div className="relative z-20">
-          <Container>
-            <Navigation className="pt-6" />
-          </Container>
-        </div>
-
         {/* Content */}
         <Container className="relative z-20">
-          <div className="text-white py-24">
-            <Display className={styles.heroTitle} as="h1">
+          <div className="fg1 py-12 sm:py-20">
+            <div className="mb-6">
+              <Link
+                href="/#news"
+                prefetch={false}
+                className="inline-flex items-center gap-1.5 text-sm fg2 transition-colors hover:underline"
+              >
+                <ArrowLeftRegular aria-hidden />
+                All news
+              </Link>
+            </div>
+            <h1 className="type-title2 sm:type-title1 lg:type-largetitle max-w-4xl text-balance">
               {post.title}
-            </Display>
-            <div className="flex items-center justify-between mt-4">
-              <div className="flex items-center space-x-4 text-sm text-neutral-200">
+            </h1>
+            <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
+              <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm fg1">
                 <Caption1 className="flex items-center">
                   <CalendarRegular className="mr-2" />
                   {dayjs(post.created_at).format("MMMM D, YYYY")}
@@ -149,7 +133,7 @@ export default function BlogPostContent({ post }: BlogPostContentProps) {
                     icon={<EditRegular />}
                     appearance="subtle"
                     size="small"
-                    className="!text-neutral-300 hover:!bg-white/10"
+                    className="!fg2"
                     onClick={() => setIsEditDialogOpen(true)}
                   >
                     Edit
@@ -172,20 +156,21 @@ export default function BlogPostContent({ post }: BlogPostContentProps) {
 
       {/* Content */}
       <Container>
-        <div className="py-8">
-          <Card className="p-8 mb-8" appearance="filled-alternative">
+        <div className="mx-auto max-w-4xl py-8 sm:py-12">
+          <Card className="mb-8 !p-5 sm:!p-8 !rounded-lg" appearance="filled-alternative">
             <div className="prose dark:prose-invert max-w-none">
               <GlobalMarkdown>{post.content}</GlobalMarkdown>
             </div>
           </Card>
 
           {/* In-article Ad */}
-          <Card className="p-8 mb-8" appearance="filled-alternative">
+          <Card className="mb-8 !p-5 sm:!p-8 !rounded-lg" appearance="filled-alternative">
             <GoogleAdsense type="in-article" className="w-full" />
           </Card>
 
           {/* Comments */}
-          <Card className="p-8" appearance="filled-alternative">
+          <Card className="!p-5 sm:!p-8 !rounded-lg" appearance="filled-alternative">
+            <h2 className="mb-4 type-subtitle1 fg1">Comments</h2>
             <Giscus
               repo="AwaitQuality/windowsonarm"
               repoId="R_kgDOMUHZaw"
@@ -234,7 +219,7 @@ export default function BlogPostContent({ post }: BlogPostContentProps) {
                   </Button>
                   <Button
                     appearance="primary"
-                    className="!bg-red-600 !text-white hover:!bg-red-700"
+                    className="!bg-red-600 !fg1 hover:!bg-red-700"
                     onClick={handleDelete}
                   >
                     Delete

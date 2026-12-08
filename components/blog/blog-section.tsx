@@ -1,10 +1,10 @@
 import React, { useState } from "react";
-import { Text, Button } from "@fluentui/react-components";
 import dynamic from "next/dynamic";
+import { ChevronDown16Regular, ChevronUp16Regular } from "@fluentui/react-icons";
 import { BlogCard } from "@/components/blog/blog-card";
 import type { BlogPostWithAuthor } from "@/lib/types/prisma/prisma-types";
-import { ChevronDownRegular, ChevronUpRegular } from "@fluentui/react-icons";
 import { BlogCardSkeleton } from "./blog-card-skeleton";
+import { cn } from "@/lib/utils";
 
 /**
  * Admin-only editor: react-hook-form, zod, the markdown renderer and the file
@@ -22,138 +22,68 @@ interface BlogSectionProps {
   isLoading: boolean;
 }
 
+const POSTS_PER_ROW = 3;
+
+/**
+ * Latest news. On phones the cards scroll sideways, so news costs one row of
+ * height instead of pushing the app list several screens down; on wider
+ * screens they sit in a grid with a "show all" toggle.
+ */
 export const BlogSection: React.FC<BlogSectionProps> = ({
   posts,
   isAdmin,
   isLoading,
 }) => {
   const [expanded, setExpanded] = useState(false);
-  const postsPerRow = 3;
-  const visiblePosts = expanded ? posts : posts.slice(0, postsPerRow);
-  const hasMorePosts = posts.length > postsPerRow;
+  const hasMorePosts = posts.length > POSTS_PER_ROW;
 
-  if (isLoading) {
-    return (
-      <>
-        {/* First Wave Line */}
-        <div className="w-full my-4">
-          <svg
-            className="w-full"
-            height="32"
-            viewBox="0 0 1440 32"
-            fill="none"
-            xmlns="http://www.w3.org/2000/svg"
-          >
-            <path
-              d="M0 2 C60 2, 60 32, 120 32 C180 32, 180 2, 240 2 C300 2, 300 32, 360 32 C420 32, 420 2, 480 2 C540 2, 540 32, 600 32 C660 32, 660 2, 720 2 C780 2, 780 32, 840 32 C900 32, 900 2, 960 2 C1020 2, 1020 32, 1080 32 C1140 32, 1140 2, 1200 2 C1260 2, 1260 32, 1320 32 C1380 32, 1380 2, 1440 2"
-              stroke="currentColor"
-              strokeWidth="1.5"
-              className="text-neutral-300/20 dark:text-neutral-600/30"
-              fill="none"
-            />
-          </svg>
-        </div>
-
-        {/* Blog Section */}
-        <div className="w-full my-4">
-          <div className="flex justify-between items-center mb-6">
-            <div className="h-8 bg-neutral-100 dark:bg-neutral-800 animate-pulse rounded w-48" />
-          </div>
-          <div className="w-full grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {Array.from({ length: 3 }).map((_, i) => (
-              <BlogCardSkeleton key={i} />
-            ))}
-          </div>
-        </div>
-
-        {/* Second Wave Line */}
-        <div className="w-full my-4">
-          <svg
-            className="w-full"
-            height="32"
-            viewBox="0 0 1440 32"
-            fill="none"
-            xmlns="http://www.w3.org/2000/svg"
-          >
-            <path
-              d="M0 32 C60 32, 60 2, 120 2 C180 2, 180 32, 240 32 C300 32, 300 2, 360 2 C420 2, 420 32, 480 32 C540 32, 540 2, 600 2 C660 2, 660 32, 720 32 C780 32, 780 2, 840 2 C900 2, 900 32, 960 32 C1020 32, 1020 2, 1080 2 C1140 2, 1140 32, 1200 32 C1260 32, 1260 2, 1320 2 C1380 2, 1380 32, 1440 32"
-              stroke="currentColor"
-              strokeWidth="1.5"
-              className="text-neutral-300/20 dark:text-neutral-600/30"
-              fill="none"
-            />
-          </svg>
-        </div>
-      </>
-    );
-  }
+  if (!isLoading && posts.length === 0 && !isAdmin) return null;
 
   return (
-    <>
-      {/* First Wave Line */}
-      <div className="w-full my-4">
-        <svg
-          className="w-full"
-          height="32"
-          viewBox="0 0 1440 32"
-          fill="none"
-          xmlns="http://www.w3.org/2000/svg"
-        >
-          <path
-            d="M0 2 C60 2, 60 32, 120 32 C180 32, 180 2, 240 2 C300 2, 300 32, 360 32 C420 32, 420 2, 480 2 C540 2, 540 32, 600 32 C660 32, 660 2, 720 2 C780 2, 780 32, 840 32 C900 32, 900 2, 960 2 C1020 2, 1020 32, 1080 32 C1140 32, 1140 2, 1200 2 C1260 2, 1260 32, 1320 32 C1380 32, 1380 2, 1440 2"
-            stroke="currentColor"
-            strokeWidth="1.5"
-            className="text-neutral-300/20 dark:text-neutral-600/30"
-            fill="none"
-          />
-        </svg>
-      </div>
-
-      {/* Blog Section */}
-      <div className="w-full my-4">
-        <div className="flex justify-between items-center mb-6">
-          <Text size={600} weight="semibold">
-            Latest News
-          </Text>
+    <section id="news" aria-labelledby="news-heading">
+      <div className="mb-4 flex items-end justify-between gap-4">
+        <div>
+          <h2 id="news-heading" className="type-title3 fg1">
+            Latest from Windows on ARM
+          </h2>
+        </div>
+        <div className="flex items-center gap-2">
           {isAdmin && <CreateBlogPost />}
-        </div>
-        <div className="w-full grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {visiblePosts.map((post) => (
-            <BlogCard key={post.id} post={post} />
-          ))}
-        </div>
-
-        {hasMorePosts && (
-          <div className="flex justify-center mt-6">
-            <Button
-              appearance="subtle"
-              icon={expanded ? <ChevronUpRegular /> : <ChevronDownRegular />}
+          {hasMorePosts && (
+            <button
+              type="button"
+              className="btn btn-ghost hidden sm:inline-flex"
+              aria-expanded={expanded}
               onClick={() => setExpanded(!expanded)}
             >
-              {expanded ? "Show Less" : "View More Updates"}
-            </Button>
-          </div>
-        )}
+              {expanded ? "Show less" : "Show all"}
+              {expanded ? <ChevronUp16Regular /> : <ChevronDown16Regular />}
+            </button>
+          )}
+        </div>
       </div>
 
-      {/* Second Wave Line */}
-      <div className="w-full my-4">
-        <svg
-          className="w-full"
-          height="32"
-          viewBox="0 0 1440 32"
-          fill="none"
-          xmlns="http://www.w3.org/2000/svg"
-        >
-          <path
-            d="M0 32 C60 32, 60 2, 120 2 C180 2, 180 32, 240 32 C300 32, 300 2, 360 2 C420 2, 420 32, 480 32 C540 32, 540 2, 600 2 C660 2, 660 32, 720 32 C780 32, 780 2, 840 2 C900 2, 900 32, 960 32 C1020 32, 1020 2, 1080 2 C1140 2, 1140 32, 1200 32 C1260 32, 1260 2, 1320 2 C1380 2, 1380 32, 1440 32"
-            stroke="currentColor"
-            strokeWidth="1.5"
-            className="text-neutral-300/20 dark:text-neutral-600/30"
-            fill="none"
-          />
-        </svg>
+      <div className="scroll-row snap-x snap-mandatory gap-4 sm:mx-0 sm:grid sm:snap-none sm:grid-cols-2 sm:overflow-visible sm:px-0 lg:grid-cols-3">
+        {isLoading
+          ? Array.from({ length: POSTS_PER_ROW }).map((_, i) => (
+              <BlogCardSkeleton
+                key={i}
+                className="w-[78%] shrink-0 snap-start sm:w-auto"
+              />
+            ))
+          : posts.map((post, index) => (
+              <BlogCard
+                key={post.id}
+                post={post}
+                className={cn(
+                  "w-[78%] max-w-[22rem] shrink-0 snap-start sm:w-auto sm:max-w-none",
+                  index >= POSTS_PER_ROW && !expanded && "sm:hidden",
+                  // Two columns on tablets: keep the grid even.
+                  index === POSTS_PER_ROW - 1 && !expanded && "sm:hidden lg:flex",
+                )}
+              />
+            ))}
       </div>
-    </>
+    </section>
   );
 };

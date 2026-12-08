@@ -48,17 +48,18 @@ export default function AppContent({
   initialReviews,
 }: AppContentProps) {
   return (
-    <div className="grid grid-cols-1 lg:grid-cols-3 gap-12">
-      <div className="lg:col-span-2">
+    <div className="grid grid-cols-1 gap-8 lg:grid-cols-3 lg:gap-10">
+      <div className="min-w-0 lg:col-span-2">
         <AppDescription app={app} />
         <Reviews postId={app.id} initialReviews={initialReviews} />
         <ForumMessages postId={app.id} />
 
         <Card
-          className="rounded-lg shadow-md p-6 mb-8"
+          className="mb-8 !rounded-lg !p-5 sm:!p-6"
           appearance={"filled-alternative"}
           size="large"
         >
+          <h2 className="mb-4 type-subtitle1 fg1">Comments</h2>
           <Giscus
             repo="AwaitQuality/windowsonarm"
             repoId="R_kgDOMUHZaw"

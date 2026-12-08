@@ -4,7 +4,6 @@ import React, { useState } from "react";
 import {
   Card,
   Link as FluentLink,
-  Subtitle1,
   Tag,
 } from "@fluentui/react-components";
 import { FullPost } from "@/lib/types/prisma/prisma-types";
@@ -29,10 +28,11 @@ export default function AppDescription({ app }: AppDescriptionProps) {
   return (
     <>
       <Card
-        className="rounded-lg p-6 mb-8"
+        className="mb-8 !rounded-lg !p-5 sm:!p-6"
         appearance={"filled-alternative"}
         size="large"
       >
+        <h2 className="mb-3 type-subtitle1 fg1">About {app.title}</h2>
         {/*
           One markdown document, clipped with max-height. It used to be sliced at
           a character count with the remainder rendered as a second markdown
@@ -75,11 +75,11 @@ export default function AppDescription({ app }: AppDescriptionProps) {
 
       {app.tags && app.tags.length > 0 && (
         <Card
-          className="rounded-lg shadow-md p-6 mb-8"
+          className="mb-8 !rounded-lg !p-5 sm:!p-6"
           appearance={"filled-alternative"}
           size="large"
         >
-          <Subtitle1 className="mb-4">Tags</Subtitle1>
+          <h2 className="mb-3 type-subtitle1 fg1">Tags</h2>
           <div className="flex flex-wrap gap-2">
             {app.tags.map((tag) => (
               <Tag key={tag.id} className="text-sm">

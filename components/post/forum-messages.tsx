@@ -15,7 +15,6 @@ import {
   DialogContent,
   DialogBody,
   DialogActions,
-  Subtitle1,
   ProgressBar,
 } from "@fluentui/react-components";
 import { useDiscordForum } from "@/lib/hooks/useDiscordForum";
@@ -90,8 +89,8 @@ export default function ForumMessages({ postId }: ForumMessagesProps) {
 
   if (loading) {
     return (
-      <Card className="rounded-lg shadow-md p-6 mb-8" appearance={"filled-alternative"} size="large">
-        <Subtitle1>Discussion</Subtitle1>
+      <Card className="mb-8 !rounded-lg !p-5 sm:!p-6" appearance={"filled-alternative"} size="large">
+        <h2 className="type-subtitle1 fg1">Discussion</h2>
         <Text className="mb-4">Loading forum messages</Text>
         <ProgressBar />
       </Card>
@@ -101,11 +100,11 @@ export default function ForumMessages({ postId }: ForumMessagesProps) {
   if (error)
     return (
       <Card
-        className="rounded-lg shadow-md p-6 mb-8"
+        className="mb-8 !rounded-lg !p-5 sm:!p-6"
         appearance={"filled-alternative"}
         size="large"
       >
-        <Subtitle1>Discussion</Subtitle1>
+        <h2 className="type-subtitle1 fg1">Discussion</h2>
         <Text>Error loading forum messages: {error.message}</Text>
       </Card>
     );
@@ -113,11 +112,11 @@ export default function ForumMessages({ postId }: ForumMessagesProps) {
   if (!messages || messages.length === 0)
     return (
       <Card
-        className="rounded-lg shadow-md p-6 mb-8"
+        className="mb-8 !rounded-lg !p-5 sm:!p-6"
         appearance={"filled-alternative"}
         size="large"
       >
-        <Subtitle1 className="mb-2">Discussion</Subtitle1>
+        <h2 className="mb-2 type-subtitle1 fg1">Discussion</h2>
         {discordUrl ? (
           <Text>No forum messages yet.</Text>
         ) : (
@@ -150,12 +149,11 @@ export default function ForumMessages({ postId }: ForumMessagesProps) {
 
   return (
     <Card
-      className="rounded-lg shadow-md p-6 mb-8"
+      className="mb-8 !rounded-lg !p-5 sm:!p-6"
       appearance={"filled-alternative"}
       size="large"
     >
-      <div className="absolute top-0 left-0 right-0 h-24 bg-gradient-to-b from-blue-500/20 to-transparent opacity-70 blur-xl pointer-events-none"></div>
-      <Subtitle1>Discussion</Subtitle1>
+      <h2 className="type-subtitle1 fg1">Discussion</h2>
       <div className={classes.messageContainer}>
         {messages.map((message) => (
           <Card key={message.id} className={classes.messageCard}>

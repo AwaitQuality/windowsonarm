@@ -1,81 +1,118 @@
 "use client";
 
+import Link from "next/link";
+import dayjs from "dayjs";
+import {
+  ChevronRight12Regular,
+  Open20Regular,
+  Vote20Regular,
+} from "@fluentui/react-icons";
 import { FullPost } from "@/lib/types/prisma/prisma-types";
 import { Container } from "@/components/ui/container";
-import {
-  CalendarRegular,
-  PersonRegular,
-  TagRegular,
-} from "@fluentui/react-icons";
-import dayjs from "dayjs";
-import { makeStyles, tokens } from "@fluentui/react-components";
-import CommunityVoteIndicator from "@/components/voting/community-vote-indicator";
-
-const useStyles = makeStyles({
-  heroTitle: {
-    fontSize: tokens.fontSizeHero900,
-    lineHeight: tokens.lineHeightHero900,
-    fontWeight: tokens.fontWeightBold,
-    "@media (min-width: 768px)": {
-      fontSize: tokens.fontSizeHero1000,
-      lineHeight: tokens.lineHeightHero1000,
-    },
-  },
-  heroSubtitle: {
-    fontSize: tokens.fontSizeBase600,
-    lineHeight: tokens.lineHeightBase600,
-    fontWeight: tokens.fontWeightSemibold,
-  },
-});
+import { StatusBadge } from "@/components/ui/status-badge";
+import ShareButton from "@/components/share-button";
 
 export default function AppHeader({ app }: { app: FullPost }) {
-  const classes = useStyles();
   const displayStatus = app.effective_status ?? app.status;
+  const author = app.user?.username || "Anonymous";
 
   return (
-    <div className="bg-gradient-to-r from-blue-800 to-blue-950 text-white py-16 mb-12">
-      <Container>
-        <div className="flex items-center mb-4">
-          {app.icon_url && (
-            <div className="mr-4 bg-gray-300 p-2 rounded-lg shadow-md w-20 h-20 flex items-center justify-center">
+    <section className="hero-wash hairline border-b">
+      <Container className="py-6 sm:py-10">
+        <nav aria-label="Breadcrumb" className="type-body1 mb-5 flex items-center gap-1.5">
+          <Link href="/" prefetch={false} className="subtle-link fluent-focus rounded">
+            All apps
+          </Link>
+          {app.category && (
+            <>
+              <ChevronRight12Regular aria-hidden className="fg3" />
+              <Link
+                href={`/?category=${app.category.id}#apps`}
+                prefetch={false}
+                className="subtle-link fluent-focus truncate rounded"
+              >
+                {app.category.name}
+              </Link>
+            </>
+          )}
+        </nav>
+
+        <div className="flex flex-col gap-5 sm:flex-row sm:items-start sm:gap-6">
+          <span className="app-tile grid h-16 w-16 shrink-0 place-items-center overflow-hidden p-2 sm:h-20 sm:w-20"
+            style={{ borderRadius: "var(--borderRadiusXLarge)", boxShadow: "var(--shadow4)" }}>
+            {app.icon_url ? (
               <img
                 src={app.icon_url}
-                alt={`${app.title} icon`}
+                alt=""
                 width={64}
                 height={64}
                 decoding="async"
-                className="rounded-md max-w-full max-h-full object-contain h-[64px] w-[64px]"
+                className="h-full w-full object-contain"
+              />
+            ) : (
+              <span className="type-title2 fg2">
+                {app.title.trim().charAt(0).toUpperCase()}
+              </span>
+            )}
+          </span>
+
+          <div className="min-w-0 flex-1">
+            <h1 className="type-title2 sm:type-title1 lg:type-largetitle fg1 text-balance">
+              Is {app.title} ARM ready?
+            </h1>
+            {app.company?.trim() && (
+              <p className="type-body2 fg2 mt-1">by {app.company.trim()}</p>
+            )}
+
+            <div className="mt-4">
+              <StatusBadge
+                status={displayStatus}
+                long
+                size="lg"
+                communityVoted={app.community_voted}
               />
             </div>
-          )}
-          <h1 className={classes.heroTitle}>Is {app.title} ARM ready?</h1>
-        </div>
-        <h2 className={`${classes.heroSubtitle} mb-6`}>
-          <span
-            className={`inline-flex items-center gap-2 px-3 py-1 rounded-full`}
-            style={{ backgroundColor: displayStatus?.color }}
-          >
-            {displayStatus?.text}
-            {app.community_voted && <CommunityVoteIndicator size={16} />}
-          </span>
-        </h2>
-        <div className="flex items-center space-x-4 text-sm">
-          <span className="flex items-center">
-            <CalendarRegular className="mr-2" />
-            {dayjs(app.created_at).format("MMMM D, YYYY")}
-          </span>
-          <span className="flex items-center">
-            <PersonRegular className="mr-2" />
-            {app.user?.username || "Anonymous"}
-          </span>
-          {app.category && (
-            <span className="flex items-center">
-              <TagRegular className="mr-2" />
-              {app.category.name}
-            </span>
-          )}
+
+            <dl className="type-body1 fg3 mt-4 flex flex-wrap gap-x-5 gap-y-1">
+              <div className="flex gap-1.5">
+                <dt>Added</dt>
+                <dd className="fg1">
+                  {dayjs(app.created_at).format("MMM D, YYYY")}
+                </dd>
+              </div>
+              <div className="flex gap-1.5">
+                <dt>by</dt>
+                <dd className="fg1">{author}</dd>
+              </div>
+              <div className="flex gap-1.5">
+                <dt>Views</dt>
+                <dd className="fg1 tabular-nums">
+                  {(app._count?.views ?? 0).toLocaleString("en-US")}
+                </dd>
+              </div>
+            </dl>
+
+            <div className="mt-5 flex flex-wrap gap-2">
+              <a href="#status-vote" className="btn btn-primary">
+                <Vote20Regular aria-hidden />
+                Suggest a status change
+              </a>
+              {app.app_url && (
+                <a
+                  href={app.app_url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="btn btn-secondary"
+                >
+                  <Open20Regular aria-hidden />
+                  Official website
+                </a>
+              )}
+              <ShareButton url={`https://windowsonarm.org/${app.id}`} />
+            </div>
+          </div>
         </div>
       </Container>
-    </div>
+    </section>
   );
 }
