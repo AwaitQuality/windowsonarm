@@ -6,8 +6,8 @@ import { Badge, ProgressBar, Spinner } from "@fluentui/react-components";
 import {
   CheckmarkCircle16Filled,
   CheckmarkCircle20Filled,
-  PeopleCommunity20Regular,
   PersonArrowRight20Regular,
+  Vote24Regular,
 } from "@fluentui/react-icons";
 import { FullPost } from "@/lib/types/prisma/prisma-types";
 import { InfoResponse } from "@/lib/backend/response/info/InfoResponse";
@@ -93,58 +93,106 @@ export default function StatusVoteCard({
     : "Is this status right?";
 
   const lead = undecided
-    ? "This app hasn't been verified yet. If you've tried it, your vote decides its status."
-    : `Tried ${app.title} on a Windows on ARM device? Confirm the status, or pick what you actually experienced.`;
+    ? `Not verified yet. If you've tried it, your vote decides its status.`
+    : `Pick what you experienced on your Windows on ARM device. When ${COMMUNITY_VOTE_THRESHOLD} people agree, the listed status updates.`;
+
+  let footer: React.ReactNode = null;
+  if (isPending || busy) {
+    footer = (
+      <span className="fg2 flex items-center gap-2">
+        <Spinner size="extra-tiny" aria-hidden />
+        {isPending ? "Loading votes…" : "Saving your vote…"}
+      </span>
+    );
+  } else if (signedOut) {
+    footer = (
+      <>
+        <span className="fg2">Sign in to vote. It&apos;s free and keeps votes honest.</span>
+        <a
+          href={signInHref(absoluteUrl(`/${app.id}#status-vote`))}
+          className="btn btn-primary sm:ml-auto"
+        >
+          <PersonArrowRight20Regular aria-hidden />
+          Sign in to vote
+        </a>
+      </>
+    );
+  } else if (hintCountsAsVote) {
+    footer = (
+      <span className="fg2">
+        You added this app, so the status you submitted already counts as your
+        vote.
+      </span>
+    );
+  } else if (canVote && votedStatus) {
+    footer = (
+      <>
+        <span className="success-fg flex items-center gap-2">
+          <CheckmarkCircle16Filled aria-hidden />
+          You voted <strong className="font-semibold">{votedStatus.name}</strong>
+        </span>
+        <span className="fg3">Pick another option to change it.</span>
+        <button
+          type="button"
+          className="btn btn-ghost sm:ml-auto"
+          onClick={() =>
+            clearVote.mutate(undefined, {
+              onSuccess: () => notify("Vote removed"),
+              onError: (error) =>
+                notify("Vote not removed", error.message, "error"),
+            })
+          }
+        >
+          Remove my vote
+        </button>
+      </>
+    );
+  } else {
+    footer = (
+      <span className="fg2">Choose the option that matches your experience.</span>
+    );
+  }
 
   return (
     <section
       id="status-vote"
       aria-labelledby="status-vote-heading"
-      className="surface p-4 sm:p-6"
-      style={{ borderColor: "var(--colorBrandStroke2)" }}
+      className="surface overflow-hidden"
     >
-      <div className="flex flex-col gap-5 lg:flex-row lg:items-start lg:justify-between">
-        <div className="max-w-2xl">
-          <p className="eyebrow flex items-center gap-1.5">
-            <PeopleCommunity20Regular aria-hidden />
-            Community vote
-          </p>
-          <h2
-            id="status-vote-heading"
-            className="type-title3 fg1 mt-1"
-          >
-            {title}
-          </h2>
-          <p className="type-body1 fg2 mt-1">
-            {lead}{" "}
-            <span className="fg1">
-              When {COMMUNITY_VOTE_THRESHOLD} people pick the same answer, the
-              listed status updates automatically.
-            </span>
-          </p>
+      <div className="flex flex-col gap-4 p-4 sm:flex-row sm:items-start sm:justify-between sm:gap-8 sm:p-5">
+        <div className="flex min-w-0 gap-3">
+          <span aria-hidden className="fg-brand mt-0.5 flex text-[24px]">
+            <Vote24Regular />
+          </span>
+          <div className="min-w-0">
+            <h2 id="status-vote-heading" className="type-subtitle1 fg1">
+              {title}
+            </h2>
+            <p className="type-body1 fg2 mt-0.5 max-w-2xl">{lead}</p>
+          </div>
         </div>
 
-        <div className="shrink-0 lg:w-64 lg:pt-8">
+        <div className="shrink-0 pl-9 sm:w-52 sm:pl-0">
           {votesToDecide > 0 ? (
             <>
-              <div className="type-body1 flex items-baseline justify-between">
-                <span className="fg2">Votes to decide</span>
-                <span className="tabular-nums fg3">
-                  {leadingCount} / {COMMUNITY_VOTE_THRESHOLD}
+              <p className="type-caption1 fg2 flex justify-between">
+                <span>Matching votes</span>
+                <span className="tabular-nums">
+                  {leadingCount} of {COMMUNITY_VOTE_THRESHOLD}
                 </span>
-              </div>
+              </p>
               <ProgressBar
-                className="mt-2"
+                className="mt-1.5"
                 thickness="large"
                 max={COMMUNITY_VOTE_THRESHOLD}
                 value={leadingCount}
-                aria-label="Votes to decide"
+                aria-label="Matching votes"
               />
             </>
           ) : (
-            <p className="type-body1 success-fg flex items-center gap-2">
+            <p className="type-body1 success-fg flex items-center gap-1.5">
               <CheckmarkCircle16Filled aria-hidden />
-              The community has confirmed a status
+              Confirmed by the community
             </p>
           )}
         </div>
@@ -153,7 +201,7 @@ export default function StatusVoteCard({
       <div
         role="group"
         aria-label="Choose a status"
-        className="mt-5 grid grid-cols-1 gap-2 min-[420px]:grid-cols-2 lg:grid-cols-4"
+        className="grid grid-cols-2 gap-2 px-4 pb-4 sm:px-5 sm:pb-5 lg:grid-cols-4"
       >
         {statuses.map((status) => {
           const selected = userVote === status.id;
@@ -171,103 +219,51 @@ export default function StatusVoteCard({
               aria-pressed={selected}
               disabled={disabled && !selected}
               aria-disabled={disabled}
+              title={status.text}
               onClick={() => handleVote(status.id)}
               className={cn(
                 "choice-tile fluent-focus",
                 unavailable && !selected && "choice-tile-unavailable",
               )}
             >
+              {current && (
+                <Badge
+                  size="small"
+                  appearance="tint"
+                  color="brand"
+                  className="!absolute left-2 top-2"
+                >
+                  Current
+                </Badge>
+              )}
+              {selected && (
+                <span className="fg-brand absolute right-2 top-2 flex text-[20px]">
+                  <CheckmarkCircle20Filled aria-hidden />
+                </span>
+              )}
               <span
                 aria-hidden
-                className="mt-0.5 flex shrink-0 text-[20px]"
+                className="flex text-[28px]"
                 style={{ color: status.color }}
               >
                 <FluentIcon name={status.icon} />
               </span>
-              <span className="min-w-0 flex-1">
-                <span className="flex items-center gap-2">
-                  <span className="type-body1 fg1 font-semibold">{status.name}</span>
-                  {current && (
-                    <Badge size="small" appearance="tint" color="informative">
-                      Listed
-                    </Badge>
-                  )}
-                </span>
-                <span className="type-caption1 fg3 mt-0.5 block">
-                  {status.text}
-                </span>
-              </span>
-              <span className="flex flex-col items-end gap-1">
-                <span className="type-body1 fg2 font-semibold tabular-nums">
-                  {count}
-                </span>
-                {selected && (
-                  <span className="fg-brand flex text-[20px]">
-                    <CheckmarkCircle20Filled aria-hidden />
-                  </span>
-                )}
+              <span className="type-body1 fg1 font-semibold">{status.name}</span>
+              <span className="sr-only">: {status.text}.</span>
+              <span className="type-caption1 fg3 tabular-nums">
+                {count} {count === 1 ? "vote" : "votes"}
               </span>
             </button>
           );
         })}
       </div>
 
-      <div className="type-body1 mt-4 flex min-h-8 flex-wrap items-center gap-x-4 gap-y-2">
-        {(isPending || busy) && (
-          <span className="flex items-center gap-2 fg3">
-            <Spinner size="extra-tiny" aria-hidden />
-            {isPending ? "Loading votes…" : "Saving your vote…"}
-          </span>
-        )}
-
-        {signedOut && (
-          <>
-            <a
-              href={signInHref(absoluteUrl(`/${app.id}#status-vote`))}
-              className="btn btn-primary"
-            >
-              <PersonArrowRight20Regular aria-hidden />
-              Sign in to vote
-            </a>
-            <span className="fg3">
-              Free and takes a few seconds — it keeps votes honest.
-            </span>
-          </>
-        )}
-
-        {hintCountsAsVote && (
-          <span className="fg3">
-            You added this app, so the status you submitted already counts as
-            your vote.
-          </span>
-        )}
-
-        {canVote && !busy && votedStatus && (
-          <>
-            <span className="success-fg flex items-center gap-2">
-              <CheckmarkCircle16Filled aria-hidden />
-              You voted <strong className="font-semibold">{votedStatus.name}</strong>
-            </span>
-            <span className="fg3">Change it anytime by picking another.</span>
-            <button
-              type="button"
-              className="btn btn-secondary"
-              onClick={() =>
-                clearVote.mutate(undefined, {
-                  onSuccess: () => notify("Vote removed"),
-                  onError: (error) =>
-                    notify("Vote not removed", error.message, "error"),
-                })
-              }
-            >
-              Remove my vote
-            </button>
-          </>
-        )}
-
-        {canVote && !busy && !votedStatus && (
-          <span className="fg3">Pick the option that matches your experience.</span>
-        )}
+      <div
+        className="hairline type-body1 flex min-h-12 flex-wrap items-center gap-x-3 gap-y-2 border-t px-4 py-2.5 sm:px-5"
+        style={{ backgroundColor: "var(--colorNeutralBackground1)" }}
+        aria-live="polite"
+      >
+        {footer}
       </div>
     </section>
   );

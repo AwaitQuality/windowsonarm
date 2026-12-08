@@ -420,10 +420,13 @@ body {
   .choice-tile {
     position: relative;
     display: flex;
-    align-items: flex-start;
-    gap: 12px;
-    padding: 12px;
-    text-align: left;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    min-height: 112px;
+    padding: 20px 12px 14px;
+    text-align: center;
     border: 1px solid var(--colorNeutralStroke1);
     border-radius: var(--borderRadiusMedium);
     background-color: var(--colorNeutralBackground1);
