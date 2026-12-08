@@ -37,6 +37,13 @@ export async function POST(request: NextRequest) {
         accessKeyId: env.R2_ACCESS_KEY_ID,
         secretAccessKey: env.R2_SECRET_ACCESS_KEY,
       },
+      // Since @aws-sdk/client-s3 3.729 the SDK adds a CRC32 checksum to every
+      // PutObject by default. For a presigned URL it is computed at signing
+      // time, over an empty body, and baked into the query string
+      // (x-amz-checksum-crc32=AAAAAA==). R2 then rejects the browser's real
+      // upload, and with it the whole "Request an app" submission.
+      requestChecksumCalculation: "WHEN_REQUIRED",
+      responseChecksumValidation: "WHEN_REQUIRED",
     });
 
     // The key is fully server-derived: a client-supplied filename could contain
