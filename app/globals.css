@@ -277,8 +277,15 @@ body {
   /* Horizontally scrolling row that bleeds to the screen edge on phones. */
   .scroll-row {
     @apply -mx-4 flex gap-2 overflow-x-auto px-4 pb-1 sm:-mx-6 sm:px-6;
+    /* Snap points respect the page gutter, so cards never stick to the edge. */
+    scroll-padding-inline: 1rem;
     scrollbar-width: none;
     -webkit-overflow-scrolling: touch;
+  }
+  @media (min-width: 640px) {
+    .scroll-row {
+      scroll-padding-inline: 1.5rem;
+    }
   }
   .scroll-row::-webkit-scrollbar {
     display: none;
