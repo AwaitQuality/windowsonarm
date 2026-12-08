@@ -171,8 +171,16 @@ export function ContributeProvider({ children }: { children: React.ReactNode }) 
 
   const onSubmit = async (values: CreatePostInput) => {
     try {
+      // The icon is optional, so a failed upload must not throw away the rest
+      // of the submission: post without it and say so.
+      let iconUploadError: string | null = null;
+
       if (selectedFile) {
-        values.icon_url = (await upload()) ?? values.icon_url;
+        try {
+          values.icon_url = (await upload()) ?? values.icon_url;
+        } catch (error) {
+          iconUploadError = (error as Error).message;
+        }
       }
 
       const response = await aqApi.post<{ id: string }>("/api/v1/posts", values);
@@ -189,6 +197,13 @@ export function ContributeProvider({ children }: { children: React.ReactNode }) 
         "Your app was submitted. An admin or the community will verify it — this can take up to a week.",
         "success",
       );
+      if (iconUploadError) {
+        notify(
+          "Icon was not uploaded",
+          `Your app was added without its icon: ${iconUploadError}`,
+          "warning",
+        );
+      }
       setOpen(false);
 
       router.push(`/${response.data.id}`);
