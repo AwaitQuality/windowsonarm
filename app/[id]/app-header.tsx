@@ -17,7 +17,7 @@ export default function AppHeader({ app }: { app: FullPost }) {
   const author = app.user?.username || "Anonymous";
 
   return (
-    <section className="hairline border-b">
+    <section className="hero-wash hairline border-b">
       <Container className="py-6 sm:py-10">
         <nav aria-label="Breadcrumb" className="type-body1 mb-5 flex items-center gap-1.5">
           <Link href="/" prefetch={false} className="subtle-link fluent-focus rounded">

@@ -104,7 +104,7 @@ export default function HomeView({
 
   return (
     <>
-      <section aria-labelledby="hero-heading">
+      <section aria-labelledby="hero-heading" className="hero-wash">
         <Container className="pb-8 pt-8 sm:pb-12 sm:pt-12 lg:pt-14">
           <div className="max-w-3xl">
             <p className="type-body1 fg-brand font-semibold">
