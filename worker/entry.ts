@@ -17,16 +17,38 @@ import {
   toCacheable,
   ttlFor,
 } from "./edge-cache";
+import { invalidate, readPage, storedPageId, writePage } from "./page-store";
+import { isKnownRoute, notFound, rootIconAsset } from "./routes";
 import { recordView, trimViews, type ViewEnv } from "./views";
 import type {
   ExecutionContext,
+  R2Bucket,
   ScheduledController,
 } from "@cloudflare/workers-types";
 
 interface Env extends ViewEnv {
   /** wrangler.toml [version_metadata]: changes on every deployment. */
   CF_VERSION_METADATA?: { id: string };
+  /** wrangler.toml [assets]: the files in public/ and Next's static output. */
+  ASSETS?: { fetch(request: Request): Promise<Response> };
+  /** Shared with OpenNext's data cache; page copies live under `pages/`. */
+  NEXT_INC_CACHE_R2_BUCKET?: R2Bucket;
 }
+
+const WRITE_METHODS = new Set(["POST", "PUT", "PATCH", "DELETE"]);
+
+/** The upvote route takes its post id in the body rather than the path. */
+const UPVOTE_PATH = "/api/v1/posts/upvote";
+
+const postIdFromBody = async (request: Request | null): Promise<string | null> => {
+  if (!request) return null;
+  try {
+    const body = (await request.json()) as { postId?: unknown };
+    return typeof body.postId === "string" ? body.postId : null;
+  } catch {
+    return null;
+  }
+};
 
 // OpenNext's Durable Objects. None are bound today, but wrangler needs these
 // exported the moment one is.
@@ -49,6 +71,18 @@ const viewedPostId = (request: Request, response: Response): string | null => {
 
 const worker = {
   async fetch(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
+    const url = new URL(request.url);
+
+    // Answered without Next.js: see worker/routes.ts.
+    const icon = rootIconAsset(url.pathname);
+    if (icon && env.ASSETS) {
+      return env.ASSETS.fetch(new Request(new URL(icon, url).toString(), request));
+    }
+    if (!isKnownRoute(url.pathname)) return notFound();
+
+    const deployment = env.CF_VERSION_METADATA?.id ?? "dev";
+    const bucket = env.NEXT_INC_CACHE_R2_BUCKET;
+
     const respond = (response: Response): Response => {
       const postId = viewedPostId(request, response);
       if (postId) ctx.waitUntil(recordView(env, postId, request));
@@ -56,28 +90,71 @@ const worker = {
     };
 
     if (!isCacheableRequest(request)) {
-      return respond(await handler.fetch(request, env, ctx));
+      const isWrite = WRITE_METHODS.has(request.method) && url.pathname.startsWith("/api/");
+      // Read after Next has consumed the original.
+      const bodyCopy = isWrite && url.pathname === UPVOTE_PATH ? request.clone() : null;
+
+      const response: Response = await handler.fetch(request, env, ctx);
+
+      if (isWrite && response.ok && bucket) {
+        ctx.waitUntil(
+          postIdFromBody(bodyCopy).then((postId) =>
+            invalidate(bucket, deployment, url.pathname, postId)
+          )
+        );
+      }
+
+      return respond(response);
     }
 
     const cache = (caches as unknown as { default: Cache }).default;
-    const key = cacheKey(request, env.CF_VERSION_METADATA?.id ?? "dev");
+    const key = cacheKey(request, deployment);
 
     const cached = await cache.match(key);
     if (cached) return respond(fromCache(cached));
 
+    // App and blog pages also have a copy shared by every data centre, but only
+    // without a query: those are the URLs crawlers sweep, and one key per page
+    // is what lets invalidation find every copy.
+    const keyUrl = new URL(key.url);
+    keyUrl.searchParams.delete("__deployment");
+    const store =
+      bucket && storedPageId(url.pathname) !== null && keyUrl.search === "" ? bucket : null;
+
+    if (store) {
+      const stored = await readPage(store, deployment, url.pathname);
+      if (stored) {
+        ctx.waitUntil(
+          cache.put(key, stored.clone()).catch((error: unknown) => {
+            console.error("Edge cache put failed:", error);
+          })
+        );
+        const out = fromCache(stored);
+        out.headers.set("x-edge-cache", "STORE");
+        return respond(out);
+      }
+    }
+
     const response: Response = await handler.fetch(request, env, ctx);
-    const ttl = ttlFor(new URL(request.url).pathname, response);
+    const ttl = ttlFor(url.pathname, response);
 
     if (ttl === null) return respond(response);
 
-    const [forClient, forCache] = [response, response.clone()];
+    const forCache = response.clone();
+    const forStore = store ? response.clone() : null;
+
     ctx.waitUntil(
       cache.put(key, toCacheable(forCache, ttl)).catch((error: unknown) => {
         console.error("Edge cache put failed:", error);
       })
     );
+    if (store && forStore) {
+      ctx.waitUntil(
+        writePage(store, deployment, url.pathname, toCacheable(forStore, ttl))
+      );
+    }
 
-    const out = new Response(forClient.body, forClient);
+    const out = new Response(response.body, response);
     out.headers.set("x-edge-cache", "MISS");
     return respond(out);
   },
