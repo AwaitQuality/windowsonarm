@@ -1,27 +1,13 @@
 import React from "react";
-import { Card, CardHeader } from "@fluentui/react-components";
+import { cn } from "@/lib/utils";
 
-export const BlogCardSkeleton = () => {
-  return (
-    <Card appearance="filled-alternative" className="p-6 hover:shadow-lg transition-all h-full flex flex-col">
-      <div className="aspect-video mb-4 bg-neutral-100 dark:bg-neutral-800 animate-pulse rounded-md" />
-      <CardHeader>
-        <div className="space-y-4 w-full">
-          <div className="h-8 bg-neutral-100 dark:bg-neutral-800 animate-pulse rounded w-3/4" />
-          <div className="flex items-center space-x-4">
-            <div className="h-5 bg-neutral-100 dark:bg-neutral-800 animate-pulse rounded w-32" />
-            <div className="h-5 bg-neutral-100 dark:bg-neutral-800 animate-pulse rounded w-24" />
-          </div>
-        </div>
-      </CardHeader>
-      <div className="flex-1 space-y-3">
-        <div className="h-4 bg-neutral-100 dark:bg-neutral-800 animate-pulse rounded w-full" />
-        <div className="h-4 bg-neutral-100 dark:bg-neutral-800 animate-pulse rounded w-5/6" />
-        <div className="h-4 bg-neutral-100 dark:bg-neutral-800 animate-pulse rounded w-4/6" />
-      </div>
-      <div className="mt-6">
-        <div className="h-9 bg-neutral-100 dark:bg-neutral-800 animate-pulse rounded w-full" />
-      </div>
-    </Card>
-  );
-}; 
+export const BlogCardSkeleton = ({ className }: { className?: string }) => (
+  <div aria-hidden className={cn("surface flex flex-col overflow-hidden", className)}>
+    <div className="aspect-[16/9] w-full animate-pulse bg-white/[0.05]" />
+    <div className="space-y-3 p-5">
+      <div className="h-3 w-1/3 animate-pulse rounded bg-white/[0.05]" />
+      <div className="h-4 w-4/5 animate-pulse rounded bg-white/[0.07]" />
+      <div className="h-3 w-full animate-pulse rounded bg-white/[0.04]" />
+    </div>
+  </div>
+);

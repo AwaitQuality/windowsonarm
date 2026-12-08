@@ -3,8 +3,8 @@
 import React from "react";
 import { useQuery } from "@tanstack/react-query";
 import dynamic from "next/dynamic";
-import { Title1, Text, ProgressBar } from "@fluentui/react-components";
-import Navigation from "@/components/navigation";
+import { Text, ProgressBar } from "@fluentui/react-components";
+import { Container } from "@/components/ui/container";
 import { aqApi } from "@/lib/http/client";
 import { TotalAppsCard } from "./TotalAppsCard";
 import { AverageRatingCard } from "./AverageRatingCard";
@@ -57,11 +57,19 @@ const CACHE_MS = 1000 * 60 * 5;
 
 function DashboardShell({ children }: { children: React.ReactNode }) {
   return (
-    <div className="container mx-auto px-4 py-8">
-      <Navigation className="mb-8" />
-      <Title1 className="!block mb-6">Statistics</Title1>
+    <Container className="py-10 sm:py-14">
+      <header className="mb-8 sm:mb-10">
+        <p className="eyebrow">Statistics</p>
+        <h1 className="mt-1 text-3xl font-semibold tracking-tight text-white sm:text-4xl">
+          The list in numbers
+        </h1>
+        <p className="mt-2 max-w-2xl text-neutral-400">
+          How many apps run on Windows on ARM, how they run, and what the
+          community has been adding, reviewing and viewing lately.
+        </p>
+      </header>
       {children}
-    </div>
+    </Container>
   );
 }
 
@@ -109,7 +117,7 @@ export default function StatisticsDashboard({
 
   return (
     <DashboardShell>
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 mb-8">
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6 mb-4 sm:mb-6">
         <TotalAppsCard
           totalApps={data.totalApps}
           lastWeekNewApps={data.lastWeekNewApps}
@@ -122,19 +130,19 @@ export default function StatisticsDashboard({
         <RecentActivityCard recentActivity={data.recentActivity} />
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-8">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6 mb-4 sm:mb-6">
         <ActivityTrendCard dailyActivity={data.dailyActivity} />
         <CategoryDistributionCard appsPerCategory={data.appsPerCategory} />
         <MostReviewedAppsChartCard mostReviewedApps={data.mostReviewedApps} />
         <MostViewedAppsChartCard mostViewedApps={data.mostViewedApps} />
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-8">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6 mb-4 sm:mb-6">
         <StatusDistributionCard appsPerStatus={data.appsPerStatus} />
         <TopTagsCard topTags={data.topTags} />
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6">
         <MostReviewedAppsCard mostReviewedApps={data.mostReviewedApps} />
         <MostViewedAppsCard mostViewedApps={data.mostViewedApps} />
         <MostUpvotedAppsCard upvoteStats={data.upvoteStats} />

@@ -14,6 +14,9 @@ import {
   Button,
 } from "@fluentui/react-components";
 import { usePersistedState } from "@/lib/hooks/use-persisted-state";
+import { SiteHeader } from "@/components/site/site-header";
+import { SiteFooter } from "@/components/site/site-footer";
+import { ContributeProvider } from "@/components/contribute/contribute-provider";
 
 function ClientWrapper({ children }: { children: React.ReactNode }) {
   // Created per-mount so cached user-specific data is never shared between
@@ -67,7 +70,15 @@ function ClientWrapper({ children }: { children: React.ReactNode }) {
       <Providers>
         <QueryClientProvider client={queryClient}>
           <Toaster toasterId={toasterId} />
-          {children}
+          <ContributeProvider>
+            <div className="flex min-h-screen flex-col">
+              <SiteHeader />
+              <main id="main" className="flex-1">
+                {children}
+              </main>
+              <SiteFooter />
+            </div>
+          </ContributeProvider>
         </QueryClientProvider>
       </Providers>
     </ClerkProvider>

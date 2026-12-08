@@ -11,7 +11,6 @@ import {
   DialogTitle,
   makeStyles,
   Spinner,
-  Subtitle1,
   tokens,
 } from "@fluentui/react-components";
 import { useUser } from "@clerk/nextjs";
@@ -27,9 +26,10 @@ const useStyles = makeStyles({
     flexDirection: "column",
     gap: tokens.spacingVerticalM,
     backgroundColor: tokens.colorNeutralBackground2,
-    padding: tokens.spacingVerticalL,
-    borderRadius: tokens.borderRadiusLarge,
-    marginBottom: tokens.spacingVerticalXXL,
+    padding: "20px",
+    borderRadius: "16px",
+    marginBottom: "32px",
+    "@media (min-width: 640px)": { padding: "24px" },
   },
   header: {
     display: "flex",
@@ -107,7 +107,7 @@ export default function Reviews({ postId, initialReviews }: ReviewsProps) {
   return (
     <div className={styles.root}>
       <div className={styles.header}>
-        <Subtitle1>Experience Reviews</Subtitle1>
+        <h2 className="text-lg font-semibold text-white">Experience reviews</h2>
         {isSignedIn && !userReview && (
           <Button appearance="primary" onClick={openNewReview} size="large">
             Write a Review

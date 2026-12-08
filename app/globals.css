@@ -86,3 +86,108 @@ body {
   max-width: 100vw;
   overflow-x: hidden;
 }
+
+/* ------------------------------------------------------------------------
+ * Site design layer.
+ *
+ * Fluent supplies form controls, dialogs and menus; everything else (layout,
+ * buttons that are really links, chips, surfaces) is styled here so the same
+ * look holds on every page whether or not it renders Fluent components.
+ * --------------------------------------------------------------------- */
+
+:root {
+  /* Page canvas: a little deeper than Fluent's #292929 so cards and inputs
+     read as raised surfaces instead of blending into the background. */
+  --page-bg: #111114;
+  --header-h: 3.5rem;
+  color-scheme: dark;
+}
+
+@media (min-width: 640px) {
+  :root {
+    --header-h: 4rem;
+  }
+}
+
+html {
+  background-color: var(--page-bg);
+  scroll-padding-top: calc(var(--header-h) + 1rem);
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  background-color: var(--page-bg);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+@layer components {
+  /* Raised panel used for cards, lists and callouts. */
+  .surface {
+    @apply rounded-2xl border border-white/[0.07] bg-white/[0.025];
+  }
+
+  .btn {
+    @apply inline-flex shrink-0 select-none items-center justify-center gap-2 whitespace-nowrap rounded-lg font-medium leading-none outline-none transition-colors duration-150;
+    @apply h-9 px-3.5 text-sm;
+    @apply focus-visible:ring-2 focus-visible:ring-blue-400 focus-visible:ring-offset-2 focus-visible:ring-offset-[#111114];
+    @apply disabled:pointer-events-none disabled:opacity-50;
+  }
+  .btn svg {
+    @apply shrink-0;
+  }
+  .btn-lg {
+    @apply h-11 px-5 text-[15px];
+  }
+  .btn-sm {
+    @apply h-8 px-2.5 text-[13px];
+  }
+  .btn-icon {
+    @apply w-9 px-0;
+  }
+  .btn-primary {
+    @apply bg-blue-600 text-white shadow-sm shadow-blue-950/50 hover:bg-blue-500 active:bg-blue-700;
+  }
+  .btn-secondary {
+    @apply border border-white/10 bg-white/[0.06] text-neutral-100 hover:border-white/20 hover:bg-white/10;
+  }
+  .btn-ghost {
+    @apply text-neutral-300 hover:bg-white/[0.07] hover:text-white;
+  }
+
+  /* Filter pill. `aria-pressed="true"` is the selected state. */
+  .chip {
+    @apply inline-flex h-9 shrink-0 items-center gap-2 whitespace-nowrap rounded-full border border-white/10 bg-white/[0.03] px-3.5 text-sm text-neutral-300 outline-none transition-colors duration-150;
+    @apply hover:border-white/20 hover:bg-white/[0.07] hover:text-white;
+    @apply focus-visible:ring-2 focus-visible:ring-blue-400;
+  }
+  .chip[aria-pressed="true"] {
+    @apply border-blue-400/60 bg-blue-500/15 text-white;
+  }
+
+  /* Horizontally scrolling row that bleeds to the screen edge on phones. */
+  .scroll-row {
+    @apply -mx-4 flex gap-2 overflow-x-auto px-4 pb-1 sm:-mx-6 sm:px-6;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+  .scroll-row::-webkit-scrollbar {
+    display: none;
+  }
+
+  .eyebrow {
+    @apply text-xs font-semibold uppercase tracking-[0.14em] text-blue-300/90;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}

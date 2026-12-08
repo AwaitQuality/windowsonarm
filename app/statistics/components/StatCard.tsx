@@ -1,5 +1,5 @@
 import React from "react";
-import { Card, Title2 } from "@fluentui/react-components";
+import { Card } from "@fluentui/react-components";
 
 interface StatCardProps {
   title: string;
@@ -17,14 +17,14 @@ export function StatCard({
   children,
 }: StatCardProps) {
   return (
-    <Card className="p-6 rounded-lg shadow-md" appearance="filled-alternative">
+    <Card className="h-full !rounded-2xl !p-5 sm:!p-6" appearance="filled-alternative">
       <div className="flex items-center gap-3 mb-4">
         {iconBackground ? (
           <div className={`p-2 rounded-lg ${iconBackground}`}>{icon}</div>
         ) : (
           icon
         )}
-        <Title2>{title}</Title2>
+        <h2 className="text-lg font-semibold tracking-tight text-white sm:text-xl">{title}</h2>
       </div>
       {children}
     </Card>
@@ -42,9 +42,9 @@ export function ChartFrame({ children }: { children: React.ReactNode }) {
  */
 export function ChartCardSkeleton({ title }: { title: string }) {
   return (
-    <Card className="p-6 rounded-lg shadow-md" appearance="filled-alternative">
+    <Card className="h-full !rounded-2xl !p-5 sm:!p-6" appearance="filled-alternative">
       <div className="flex items-center gap-3 mb-4">
-        <Title2>{title}</Title2>
+        <h2 className="text-lg font-semibold tracking-tight text-white sm:text-xl">{title}</h2>
       </div>
       <div className="h-[300px] w-full rounded bg-neutral-200/40 dark:bg-neutral-700/30 animate-pulse" />
     </Card>

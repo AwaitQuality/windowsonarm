@@ -72,9 +72,9 @@ export default async function AppPage(props: { params: Promise<{ id: string }> }
   // a deep clone of the whole post and info payload on every render that also
   // erased the prop types down to `any`.
   return (
-    <div className="min-h-screen">
+    <div>
       <AppHeader app={app} />
-      <Container>
+      <Container className="space-y-8 pt-8 sm:space-y-10 sm:pt-10">
         {/* First screenful, not the bottom of the sidebar. */}
         <StatusVoteCard
           app={app}

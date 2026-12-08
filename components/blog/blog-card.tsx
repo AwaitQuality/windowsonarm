@@ -1,17 +1,8 @@
 import React from "react";
-import {
-  Card,
-  CardHeader,
-  CardPreview,
-  Text,
-  Button,
-  Body1,
-  Caption1,
-} from "@fluentui/react-components";
-import { CalendarRegular, PersonRegular } from "@fluentui/react-icons";
 import dayjs from "dayjs";
 import Link from "next/link";
 import type { BlogPostWithAuthor } from "@/lib/types/prisma/prisma-types";
+import { cn } from "@/lib/utils";
 
 const EXCERPT_LENGTH = 220;
 
@@ -49,69 +40,57 @@ const truncate = (text: string, limit: number): string => {
 
 interface BlogCardProps {
   post: BlogPostWithAuthor;
+  className?: string;
 }
 
-export const BlogCard: React.FC<BlogCardProps> = ({ post }) => {
+/** A news item. The whole card is the link; no separate "Read more" button. */
+export const BlogCard: React.FC<BlogCardProps> = ({ post, className }) => {
   const excerpt = truncate(
     toPlainText(post.description || post.content),
     EXCERPT_LENGTH,
   );
 
   return (
-    <Card appearance="filled-alternative" className="h-full flex flex-col">
-      {post.image_url && (
-        <CardPreview>
-          {/* Explicit dimensions plus aspect-video reserve the box before the
-              image loads, so the card below it does not jump. */}
+    <Link
+      href={`/blog/${post.id}`}
+      prefetch={false}
+      className={cn(
+        "group surface flex h-full flex-col overflow-hidden outline-none transition-colors hover:border-white/15 hover:bg-white/[0.045] focus-visible:ring-2 focus-visible:ring-blue-400",
+        className,
+      )}
+    >
+      <div className="aspect-[16/9] w-full overflow-hidden bg-white/[0.04]">
+        {post.image_url ? (
+          // Explicit dimensions plus the aspect box reserve the space before the
+          // image loads, so the card below it does not jump.
           <img
             src={post.image_url}
-            alt={post.title}
+            alt=""
             width={640}
             height={360}
             loading="lazy"
             decoding="async"
-            className="w-full aspect-video object-cover"
+            className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
           />
-        </CardPreview>
-      )}
-
-      <CardHeader
-        header={
-          <Text
-            weight="semibold"
-            size={500}
-            className="line-clamp-2 hover:text-blue-400 transition-colors"
-          >
-            {post.title}
-          </Text>
-        }
-        description={
-          <div className="flex items-center space-x-4 text-sm text-neutral-400">
-            <Caption1 className="flex items-center">
-              <CalendarRegular className="mr-2" />
-              {dayjs(post.created_at).format("MMMM D, YYYY")}
-            </Caption1>
-            <Caption1 className="flex items-center">
-              <PersonRegular className="mr-2" />
-              {post.author?.username || "Anonymous"}
-            </Caption1>
-          </div>
-        }
-      />
-
-      <div className="pt-0 flex-1 flex flex-col">
-        <div className="mb-6 max-h-[150px] overflow-hidden">
-          <Body1 className="break-words">{excerpt}</Body1>
-        </div>
-
-        <div className="mt-auto">
-          <Link href={`/blog/${post.id}`} className="block">
-            <Button className="w-full hover:bg-blue-500 hover:text-white transition-colors">
-              Read More
-            </Button>
-          </Link>
-        </div>
+        ) : (
+          <div className="h-full w-full bg-gradient-to-br from-blue-900/60 to-indigo-950/60" />
+        )}
       </div>
-    </Card>
+      <div className="flex flex-1 flex-col p-4 sm:p-5">
+        <p className="text-xs text-neutral-500">
+          <time dateTime={dayjs(post.created_at).toISOString()}>
+            {dayjs(post.created_at).format("MMM D, YYYY")}
+          </time>
+          {" · "}
+          {post.author?.username || "Anonymous"}
+        </p>
+        <h3 className="mt-2 line-clamp-2 text-base font-semibold leading-snug text-white transition-colors group-hover:text-blue-300">
+          {post.title}
+        </h3>
+        <p className="mt-2 line-clamp-2 text-sm leading-6 text-neutral-400">
+          {excerpt}
+        </p>
+      </div>
+    </Link>
   );
 };

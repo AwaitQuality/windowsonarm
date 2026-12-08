@@ -3,30 +3,23 @@
 import React, { useState } from "react";
 import {
   Avatar,
-  Body1,
   Button,
-  Card,
   Dialog,
   DialogActions,
   DialogBody,
   DialogContent,
   DialogSurface,
   DialogTitle,
-  InfoLabel,
-  LargeTitle,
-  Subtitle1,
 } from "@fluentui/react-components";
 import {
-  ArrowLeftRegular,
   ArrowReplyRegular,
   DeleteRegular,
   EyeRegular,
   LinkRegular,
+  VoteRegular,
 } from "@fluentui/react-icons";
 import { FullPost } from "@/lib/types/prisma/prisma-types";
 import { InfoResponse } from "@/lib/backend/response/info/InfoResponse";
-import Link from "next/link";
-import ShareButton from "@/components/share-button";
 import { useUser } from "@clerk/nextjs";
 import dayjs from "dayjs";
 import { aqApi } from "@/lib/http/client";
@@ -74,112 +67,110 @@ export default function AppSidebar({ app, info }: AppSidebarProps) {
     }
   };
 
+  const author = app.user?.username || "Anonymous";
+
   return (
-    <>
-      <Card
-        className="rounded-lg shadow-md p-6 mb-8"
-        appearance={"filled-alternative"}
-        size="large"
-      >
-        <LargeTitle className="mb-4">App Information</LargeTitle>
-        <div className="space-y-4">
-          <div>
-            <strong>Last updated: </strong>
-            <Body1>{dayjs(app.updated_at).format("MMMM D, YYYY")}</Body1>
+    <div className="space-y-6">
+      <section aria-labelledby="app-info-heading" className="surface p-5 sm:p-6">
+        <h2 id="app-info-heading" className="text-lg font-semibold text-white">
+          App information
+        </h2>
+        <dl className="mt-4 divide-y divide-white/[0.06] text-sm">
+          <div className="flex items-center justify-between gap-4 py-2.5">
+            <dt className="text-neutral-400">Developer</dt>
+            <dd className="truncate text-right text-neutral-100">{app.company}</dd>
           </div>
-          <div>
-            <strong>Company: </strong>
-            <Body1>{app.company}</Body1>
-          </div>
-          <div>
-            <strong>Posted by:</strong>
-            <div className="flex items-center mt-1">
-              <Avatar
-                aria-label={app.user?.username || "Anonymous"}
-                name={app.user?.username || "Anonymous"}
-                image={{ src: app.user?.imageUrl || undefined }}
-                className="mr-2"
-              />
-              <Body1>{app.user?.username || "Anonymous"}</Body1>
-            </div>
-          </div>
-          {app.update_description && (
-            <div>
-              <strong>Update description:</strong>
-              <Body1>{app.update_description}</Body1>
+          {app.category && (
+            <div className="flex items-center justify-between gap-4 py-2.5">
+              <dt className="text-neutral-400">Category</dt>
+              <dd className="text-right text-neutral-100">{app.category.name}</dd>
             </div>
           )}
-          <div className="flex justify-end items-center gap-2 text-gray-500 pt-2 border-t border-neutral-500">
-            <EyeRegular />
-            <Body1>{app._count?.views || 0} views</Body1>
+          <div className="flex items-center justify-between gap-4 py-2.5">
+            <dt className="text-neutral-400">Last updated</dt>
+            <dd className="text-right tabular-nums text-neutral-100">
+              {dayjs(app.updated_at).format("MMM D, YYYY")}
+            </dd>
           </div>
-        </div>
-      </Card>
+          <div className="flex items-center justify-between gap-4 py-2.5">
+            <dt className="text-neutral-400">Added by</dt>
+            <dd className="flex min-w-0 items-center gap-2 text-neutral-100">
+              <Avatar
+                size={24}
+                aria-label={author}
+                name={author}
+                image={{ src: app.user?.imageUrl || undefined }}
+              />
+              <span className="truncate">{author}</span>
+            </dd>
+          </div>
+          <div className="flex items-center justify-between gap-4 py-2.5">
+            <dt className="text-neutral-400">Views</dt>
+            <dd className="flex items-center gap-1.5 tabular-nums text-neutral-100">
+              <EyeRegular aria-hidden className="text-neutral-500" />
+              {(app._count?.views || 0).toLocaleString("en-US")}
+            </dd>
+          </div>
+        </dl>
+        {app.update_description && (
+          <div className="mt-4 rounded-xl bg-white/[0.04] p-3.5 text-sm">
+            <p className="font-medium text-neutral-200">What changed</p>
+            <p className="mt-1 text-neutral-400">{app.update_description}</p>
+          </div>
+        )}
+      </section>
 
-      <Card
-        className="rounded-lg shadow-md p-4 mb-8"
-        appearance={"filled-alternative"}
-        size="large"
-      >
-        <div className="h-[250px] w-full">
-          <GoogleAdsense className="w-full h-full" />
-        </div>
-      </Card>
-
-      <Card
-        className="rounded-lg shadow-md p-6"
-        appearance={"filled-alternative"}
-        size="large"
-      >
-        <Subtitle1 className="mb-4">Actions</Subtitle1>
-        <div className="space-y-4">
+      <section aria-labelledby="app-links-heading" className="surface p-5 sm:p-6">
+        <h2 id="app-links-heading" className="text-lg font-semibold text-white">
+          Links & actions
+        </h2>
+        <div className="mt-4 flex flex-col gap-2">
           {app.app_url && (
-            <Link href={app.app_url} passHref className="block">
-              <Button
-                icon={<LinkRegular fontSize={16} />}
-                appearance="primary"
-                className="w-full"
-              >
-                Visit official website
-              </Button>
-            </Link>
+            <a
+              href={app.app_url}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="btn btn-primary w-full"
+            >
+              <LinkRegular fontSize={16} aria-hidden />
+              Visit official website
+            </a>
           )}
           {app.community_url && (
-            <InfoLabel
-              info="This project is not compatible with ARM by default, but the community has made it work. This link will take you to the community project."
-              className="block"
-            >
-              <Link href={app.community_url} passHref>
-                <Button
-                  icon={<LinkRegular fontSize={16} />}
-                  appearance="outline"
-                  className="w-full"
-                >
-                  Community project
-                </Button>
-              </Link>
-            </InfoLabel>
+            <div>
+              <a
+                href={app.community_url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="btn btn-secondary w-full"
+              >
+                <LinkRegular fontSize={16} aria-hidden />
+                Community ARM project
+              </a>
+              <p className="mt-1.5 text-xs leading-5 text-neutral-500">
+                Not ARM-compatible by default, but the community has made it
+                work.
+              </p>
+            </div>
           )}
-          <Link
-            href={`https://github.com/AwaitQuality/windowsonarm/issues/new?assignees=&labels=incorrect-app-info&projects=&template=application-content-change.yml&title=Content+Change+To+Application+${app.title}+needed.`}
-            passHref
-            className="block"
+          <a href="#status-vote" className="btn btn-secondary w-full">
+            <VoteRegular fontSize={16} aria-hidden />
+            Suggest a status change
+          </a>
+          <a
+            href={`https://github.com/AwaitQuality/windowsonarm/issues/new?assignees=&labels=incorrect-app-info&projects=&template=application-content-change.yml&title=Content+Change+To+Application+${encodeURIComponent(app.title)}+needed.`}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="btn btn-ghost w-full"
           >
-            <Button
-              icon={<ArrowReplyRegular fontSize={16} />}
-              className="w-full"
-            >
-              Report an issue
-            </Button>
-          </Link>
-          <ShareButton className={"w-full"} />
-          <Link href="/" prefetch={false} passHref className="block">
-            <Button className="w-full" icon={<ArrowLeftRegular />}>
-              Back to app list
-            </Button>
-          </Link>
+            <ArrowReplyRegular fontSize={16} aria-hidden />
+            Report other wrong info
+          </a>
           {isEditable && (
-            <>
+            <div className="mt-2 flex flex-col gap-2 border-t border-white/[0.06] pt-4">
+              <p className="text-xs font-semibold uppercase tracking-wider text-neutral-500">
+                Admin
+              </p>
               <EditPost post={app} info={info} className="w-full" />
               <Button
                 icon={<DeleteRegular />}
@@ -189,10 +180,16 @@ export default function AppSidebar({ app, info }: AppSidebarProps) {
               >
                 Delete Post
               </Button>
-            </>
+            </div>
           )}
         </div>
-      </Card>
+      </section>
+
+      <div className="surface p-3">
+        <div className="h-[250px] w-full">
+          <GoogleAdsense className="h-full w-full" />
+        </div>
+      </div>
 
       {isEditable && (
         <Dialog
@@ -225,6 +222,6 @@ export default function AppSidebar({ app, info }: AppSidebarProps) {
           </DialogSurface>
         </Dialog>
       )}
-    </>
+    </div>
   );
 }

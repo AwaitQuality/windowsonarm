@@ -25,6 +25,27 @@ interface ContributeFormProps {
   submitDisabled: boolean;
 }
 
+/** Section label inside the form: keeps the long form scannable. */
+const Section = ({
+  step,
+  title,
+  children,
+}: {
+  step: number;
+  title: string;
+  children: React.ReactNode;
+}) => (
+  <fieldset className="flex flex-col gap-4">
+    <legend className="mb-3 flex items-center gap-2 text-sm font-semibold text-neutral-100">
+      <span className="grid h-6 w-6 place-items-center rounded-full bg-blue-500/15 text-xs text-blue-300">
+        {step}
+      </span>
+      {title}
+    </legend>
+    {children}
+  </fieldset>
+);
+
 const ContributeForm: React.FC<ContributeFormProps> = ({
   form,
   info,
@@ -36,109 +57,113 @@ const ContributeForm: React.FC<ContributeFormProps> = ({
   <Form {...form}>
     <form onSubmit={form.handleSubmit(onSubmit, onError)}>
       <DialogBody>
-        <DialogTitle>Post application</DialogTitle>
-        <DialogContent className={"flex gap-4 flex-col"}>
-          <div className={"flex gap-4 w-full"}>
-            <InputField
-              placeholder={"Photoshop"}
+        <DialogTitle>Add an app</DialogTitle>
+        <DialogContent className={"flex flex-col gap-6"}>
+          <p className="text-sm text-neutral-400">
+            Fill in what you know. If you haven&apos;t tested it on ARM yet,
+            pick <strong className="text-neutral-200">Ask the community to
+            test</strong> — other users will vote on how it runs.
+          </p>
+
+          <Section step={1} title="The app">
+            <div className={"flex w-full flex-col gap-4 sm:flex-row"}>
+              <InputField
+                placeholder={"e.g. Photoshop"}
+                formControl={form.control}
+                label={"App name"}
+                name={"title"}
+                formItemClassName={"w-full"}
+              />
+              <InputField
+                placeholder={"e.g. Adobe"}
+                formControl={form.control}
+                label={"Developer / company"}
+                name={"company"}
+                formItemClassName={"w-full"}
+              />
+            </div>
+
+            <SelectField
               formControl={form.control}
-              label={"App name"}
-              name={"title"}
-              formItemClassName={"w-full"}
-            />
-            <InputField
-              placeholder={"Adobe"}
-              formControl={form.control}
-              label={"Company"}
-              name={"company"}
-              formItemClassName={"w-full"}
-            />
-          </div>
-          <InputField
-            placeholder={"https://example.com"}
-            formControl={form.control}
-            label={"App URL"}
-            name={"app_url"}
-          />
-          <InputField
-            placeholder={"https://example.com"}
-            formControl={form.control}
-            label={"Community URL"}
-            name={"community_url"}
-            description="URL to community-made ARM version or compatibility fix"
-          />
-          <InputField
-            placeholder={"https://example.com/banner.png"}
-            formControl={form.control}
-            label={"Banner URL"}
-            name={"banner_url"}
-            disabled
-            description="Banner URL is coming soon."
-          />
-
-          <FileUploader onFileSelect={onFileSelect} />
-
-          {info && (
-            <FormTagPicker
-              formControl={form.control}
-              label={"Tags"}
-              name={"tags"}
-              options={info.tags.map((tag) => tag.name)}
-            />
-          )}
-
-          <SelectField
-            formControl={form.control}
-            label={"Category ID"}
-            name={"categoryId"}
-          >
-            <option value={""}>Select a category</option>
-            {info?.categories.map((category) => (
-              <option key={category.id} value={category.id}>
-                {category.name}
-              </option>
-            ))}
-          </SelectField>
-
-          <SelectField
-            formControl={form.control}
-            label={"Status"}
-            name={"status_hint"}
-            description={
-              "Select a status hint for the application. If you're not sure about the status, select 'Ask community to test'."
-            }
-          >
-            <option value={""}>Select a status hint</option>
-            <option key={PENDING_STATUS_ID} value={PENDING_STATUS_ID}>
-              Ask community to test
-            </option>
-            {info?.status
-              .filter((s) => s.id >= 0)
-              .map((status) => (
-                <option key={status.id} value={status.id}>
-                  {status.name}
+              label={"Category"}
+              name={"categoryId"}
+            >
+              <option value={""}>Choose a category</option>
+              {info?.categories.map((category) => (
+                <option key={category.id} value={category.id}>
+                  {category.name}
                 </option>
               ))}
-          </SelectField>
+            </SelectField>
 
-          <InputTextArea
-            placeholder={"Description"}
-            formControl={form.control}
-            rows={5}
-            label={"Description"}
-            name={"description"}
-            description={
-              "A brief description of the application. Markdown is supported. A rich MD editor is coming soon."
-            }
-          />
+            <InputTextArea
+              placeholder={"What the app does, and anything ARM users should know."}
+              formControl={form.control}
+              rows={4}
+              label={"Description"}
+              name={"description"}
+              description={"Markdown is supported."}
+            />
+          </Section>
+
+          <Section step={2} title="Does it run on Windows on ARM?">
+            <SelectField
+              formControl={form.control}
+              label={"Status"}
+              name={"status_hint"}
+              description={
+                "Native = built for ARM. Emulated = runs through Prism emulation. Not sure? Ask the community to test."
+              }
+            >
+              <option value={""}>Choose a status</option>
+              <option key={PENDING_STATUS_ID} value={PENDING_STATUS_ID}>
+                I&apos;m not sure — ask the community to test
+              </option>
+              {info?.status
+                .filter((s) => s.id >= 0)
+                .map((status) => (
+                  <option key={status.id} value={status.id}>
+                    {status.name} — {status.text}
+                  </option>
+                ))}
+            </SelectField>
+
+            <InputField
+              placeholder={"https://example.com"}
+              formControl={form.control}
+              label={"Community fix or ARM build (optional)"}
+              name={"community_url"}
+              description="Link to a community-made ARM version or compatibility fix, if there is one."
+            />
+          </Section>
+
+          <Section step={3} title="Links & extras (optional)">
+            <InputField
+              placeholder={"https://example.com"}
+              formControl={form.control}
+              label={"Official website"}
+              name={"app_url"}
+            />
+
+            <FileUploader onFileSelect={onFileSelect} />
+
+            {info && (
+              <FormTagPicker
+                formControl={form.control}
+                label={"Tags"}
+                name={"tags"}
+                options={info.tags.map((tag) => tag.name)}
+              />
+            )}
+          </Section>
         </DialogContent>
 
         <DialogActions className={"mt-2"}>
           <DialogTrigger disableButtonEnhancement>
-            <Button appearance="secondary">Close</Button>
+            <Button appearance="secondary">Cancel</Button>
           </DialogTrigger>
           <Button appearance="primary" type={"submit"} disabled={submitDisabled}>
-            Post
+            Submit app
           </Button>
         </DialogActions>
       </DialogBody>

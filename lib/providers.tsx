@@ -3,7 +3,6 @@
 import * as React from "react";
 import {
   FluentProvider,
-  teamsDarkTheme,
   SSRProvider,
   RendererProvider,
   createDOMRenderer,
@@ -27,7 +26,14 @@ export function Providers({ children }: { children: React.ReactNode }) {
   return (
     <RendererProvider renderer={renderer}>
       <SSRProvider>
-        <FluentProvider theme={webDarkTheme}>{children}</FluentProvider>
+        <FluentProvider
+          theme={webDarkTheme}
+          // The page canvas is set in globals.css; Fluent's own
+          // colorNeutralBackground1 would otherwise paint over it.
+          style={{ backgroundColor: "var(--page-bg)" }}
+        >
+          {children}
+        </FluentProvider>
       </SSRProvider>
     </RendererProvider>
   );

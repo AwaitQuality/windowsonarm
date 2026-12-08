@@ -1,5 +1,4 @@
 import React from "react";
-import Navigation from "@/components/navigation";
 
 /**
  * Shell for the static legal pages.
@@ -55,13 +54,13 @@ export function LegalPage({ title, lastUpdated, children }: LegalPageProps) {
   );
 
   return (
-    <div className="container mx-auto px-4 py-8">
-      <Navigation className="mb-8" />
-      <h1 className="mb-6 block" style={titleStyle}>
+    <div className="mx-auto w-full max-w-3xl px-4 py-10 sm:px-6 sm:py-14">
+      <p className="eyebrow">Legal</p>
+      <h1 className="mb-8 mt-1 block text-balance" style={titleStyle}>
         {title}
       </h1>
-      <div style={cardStyle}>
-        <div className="px-4 pt-4">
+      <div style={cardStyle} className="surface !rounded-2xl">
+        <div className="px-5 pt-5 sm:px-8 sm:pt-8">
           <p
             className="block"
             style={{ ...bodyStyle, fontWeight: "var(--fontWeightSemibold)" }}
@@ -70,7 +69,7 @@ export function LegalPage({ title, lastUpdated, children }: LegalPageProps) {
             <time dateTime={lastUpdated}>{formatted}</time>
           </p>
         </div>
-        <div className="p-4 space-y-6">{children}</div>
+        <div className="space-y-8 p-5 sm:p-8">{children}</div>
       </div>
     </div>
   );

@@ -4,31 +4,18 @@ import React from "react";
 import { aqApi } from "@/lib/http/client";
 import { useQuery } from "@tanstack/react-query";
 import { useInfoQuery, usePostsQuery } from "@/lib/hooks/usePosts";
-import {
-  Button,
-  Display,
-  Link as FluentLink,
-  MessageBar,
-  MessageBarActions,
-  MessageBarBody,
-  MessageBarTitle,
-  Subtitle1,
-  Card,
-  Text,
-} from "@fluentui/react-components";
+import { Info } from "lucide-react";
 import { Container } from "@/components/ui/container";
 import ShareButton from "@/components/share-button";
-import Navigation from "@/components/navigation";
-import AppTable from "@/components/app-table";
-import InfoSection from "@/components/info-section";
+import AppList from "@/components/home/app-list";
+import { Filters } from "@/components/home/filters";
+import { SearchField } from "@/components/home/search-field";
+import { HowToHelp } from "@/components/home/how-to-help";
+import { AddAppButton } from "@/components/site/add-app-button";
+import { LINKS } from "@/components/site/links";
 import { InfoResponse } from "@/lib/backend/response/info/InfoResponse";
 import type { BlogPostWithAuthor } from "@/lib/types/prisma/prisma-types";
 import type { PostsResponse } from "@/lib/backend/posts";
-import ContributeButton from "@/components/contribute-button";
-import { DismissRegular } from "@fluentui/react-icons";
-import { usePersistedState } from "@/lib/hooks/use-persisted-state";
-import { useRouter } from "next/navigation";
-import { SiDiscord } from "@icons-pack/react-simple-icons";
 import { useQueryStates, parseAsString } from "nuqs";
 import { useUser } from "@clerk/nextjs";
 import { BlogSection } from "@/components/blog/blog-section";
@@ -58,13 +45,11 @@ export default function HomeView({
   const hasNoFilters =
     selectedCategory === null && selectedStatus === null && searchBox === "";
 
-  const [messageBox, setMessageBox] = usePersistedState("messageBox", "true");
-  const router = useRouter();
-
   const { user } = useUser();
   const isAdmin = user?.publicMetadata?.role === "admin";
 
   const infoQuery = useInfoQuery(selectedStatus, initialInfo);
+  const info = infoQuery.data;
 
   const query = usePostsQuery(
     {
@@ -106,87 +91,115 @@ export default function HomeView({
     setQueryStates({ search: newSearch });
   };
 
+  const clearFilters = () =>
+    setQueryStates({ category: "", status: "", search: "" });
+
+  const activeCategory = info?.categories.find((c) => c.id === selectedCategory);
+  const activeStatus = info?.status.find((s) => s.id === selectedStatus);
+  const listTitle = searchBox
+    ? `Results for “${searchBox}”`
+    : activeCategory || activeStatus
+      ? [activeStatus?.name, activeCategory?.name].filter(Boolean).join(" · ")
+      : "All apps & games";
+
   return (
-    <Container>
-      <Navigation className={"pt-10"} />
-
-      <div className="flex flex-col items-center pt-5" id={"#app"}>
-        <Display as={"h1"}>
-          <span className={"text-blue-400"}>Windows ARM</span> Software & News
-        </Display>
-        <Subtitle1 className={"mb-4"}>
-          News and software & games compatibility for Windows ARM (Snapdragon)
-          devices.
-        </Subtitle1>
-
-        <div className={"mb-8 flex gap-2"}>
-          <ContributeButton query={infoQuery} />
-          <ShareButton />
-        </div>
-
-        <BlogSection posts={blogPosts} isAdmin={isAdmin} isLoading={blogLoading} />
-
-        <InfoSection
-          query={infoQuery}
-          selectedStatus={selectedStatus}
-          selectedCategory={selectedCategory}
-          setSelectedStatus={setSelectedStatus}
-          setSelectedCategory={setSelectedCategory}
-          setSearchBox={setSearchBox}
-          searchValue={searchBox}
+    <>
+      <section className="relative isolate overflow-hidden">
+        {/* Soft glow behind the hero; purely decorative. */}
+        <div
+          aria-hidden
+          className="pointer-events-none absolute inset-x-0 -top-40 -z-10 mx-auto h-[28rem] max-w-4xl rounded-full bg-gradient-to-br from-blue-600/25 via-indigo-600/15 to-transparent blur-3xl"
         />
+        <Container className="pb-10 pt-10 text-center sm:pb-14 sm:pt-16">
+          <p className="mx-auto inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.04] px-3 py-1 text-xs font-medium text-neutral-300">
+            <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" aria-hidden />
+            Community-maintained compatibility list
+          </p>
+          <h1 className="mx-auto mt-5 max-w-3xl text-balance text-[2rem] font-semibold leading-[1.1] tracking-tight text-white sm:text-5xl lg:text-6xl">
+            Does it run on{" "}
+            <span className="bg-gradient-to-r from-blue-400 to-indigo-300 bg-clip-text text-transparent">
+              Windows on ARM
+            </span>
+            ?
+          </h1>
+          <p className="mx-auto mt-4 max-w-2xl text-pretty text-base leading-7 text-neutral-400 sm:text-lg">
+            Check whether your apps and games run natively, through emulation,
+            or not at all on Snapdragon-powered Windows PCs — tested and voted
+            on by the community.
+          </p>
 
-        <div className="rounded-lg p-4 mb-5 relative overflow-hidden w-full">
-          <div className="absolute top-0 left-0 right-0 h-24 bg-gradient-to-b from-blue-500/20 to-transparent opacity-70 blur-xl pointer-events-none"></div>
-          <div className="flex items-center justify-between relative z-10 gap-4">
-            <div className="flex items-center">
-              <span className="sm:font-semibold">
-                We now have a Discord server! Join now to get support and
-                discuss Windows on ARM with other users.
-              </span>
-            </div>
-            <Button
-              as="a"
-              href="https://discord.gg/8EVWtctVEk"
-              target="_blank"
-              rel="noopener noreferrer"
-              className=""
-              appearance="primary"
-              icon={<SiDiscord />}
-            >
-              Join Now
-            </Button>
+          <SearchField
+            value={searchBox}
+            onCommit={setSearchBox}
+            className="mx-auto mt-8 max-w-2xl"
+          />
+
+          <div className="mt-5 flex flex-wrap items-center justify-center gap-2">
+            <AddAppButton size="lg" />
+            <ShareButton />
           </div>
-        </div>
+        </Container>
+      </section>
 
-        {messageBox === "true" && (
-          <MessageBar className="mb-4 w-full">
-            <MessageBarBody>
-              <MessageBarTitle>Accuracy Notice</MessageBarTitle>
-              Please note that the correctness of the information provided here
-              is not guaranteed. Please verify the information before making any
-              decisions. Report any issues{" "}
-              <FluentLink href="https://github.com/AwaitQuality/windowsonarm/issues/new?assignees=&labels=incorrect-app-info&projects=&template=application-content-change.yml&title=Content+Change+To+Application+%5B+NAME+%5D+needed.">
-                here
-              </FluentLink>
-              .
-            </MessageBarBody>
-            <MessageBarActions
-              containerAction={
-                <Button
-                  aria-label="dismiss"
-                  appearance="transparent"
-                  icon={<DismissRegular />}
-                  onClick={() => setMessageBox("false")}
-                />
-              }
-            ></MessageBarActions>
-          </MessageBar>
+      <Container className="space-y-12 sm:space-y-16">
+        {hasNoFilters && (
+          <>
+            <HowToHelp />
+            <BlogSection posts={blogPosts} isAdmin={isAdmin} isLoading={blogLoading} />
+          </>
         )}
 
-        {/* Rows navigate via the title link, so no row-level click handler. */}
-        <AppTable query={query} />
-      </div>
-    </Container>
+        <section id="apps" aria-labelledby="apps-heading" className="space-y-5">
+          <div className="flex flex-wrap items-end justify-between gap-3">
+            <div className="min-w-0">
+              <p className="eyebrow">Compatibility list</p>
+              <h2
+                id="apps-heading"
+                className="mt-1 truncate text-xl font-semibold tracking-tight text-white sm:text-2xl"
+              >
+                {listTitle}
+              </h2>
+            </div>
+            {!hasNoFilters && (
+              <button type="button" className="btn btn-ghost btn-sm" onClick={clearFilters}>
+                Clear filters
+              </button>
+            )}
+          </div>
+
+          <Filters
+            query={infoQuery}
+            selectedStatus={selectedStatus}
+            selectedCategory={selectedCategory}
+            setSelectedStatus={setSelectedStatus}
+            setSelectedCategory={setSelectedCategory}
+          />
+
+          <p className="flex items-start gap-2 text-[13px] leading-5 text-neutral-500">
+            <Info size={15} className="mt-0.5 shrink-0" aria-hidden />
+            <span>
+              Statuses come from the community and may be out of date. Tried an
+              app? Open it and vote on its status, or{" "}
+              <a
+                href={LINKS.reportIssue}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-neutral-300 underline decoration-white/20 underline-offset-2 hover:text-white"
+              >
+                report wrong info
+              </a>
+              .
+            </span>
+          </p>
+
+          <AppList
+            query={query}
+            search={searchBox}
+            hasFilters={!hasNoFilters}
+            onClearFilters={clearFilters}
+          />
+        </section>
+      </Container>
+    </>
   );
 }

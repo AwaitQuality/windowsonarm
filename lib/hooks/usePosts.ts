@@ -54,9 +54,11 @@ export const usePostsQuery = (
 
 export const useInfoQuery = (
   selectedStatus: number | null | undefined,
-  initialInfo?: InfoResponse
+  initialInfo?: InfoResponse,
+  { enabled = true }: { enabled?: boolean } = {}
 ) => {
   return useQuery({
+    enabled,
     queryKey: ["info", selectedStatus ?? "default"],
     initialData: initialInfo,
     queryFn: async () => {
