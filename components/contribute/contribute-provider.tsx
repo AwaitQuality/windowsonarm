@@ -96,21 +96,22 @@ function SignInExplainer({ onClose }: { onClose: () => void }) {
     <DialogBody>
       <DialogTitle>Add an app to the list</DialogTitle>
       <DialogContent>
-        <p className="mt-1 text-sm text-neutral-400">
+        <p className="mt-1 text-sm fg3">
           Missing an app or game? Adding it takes about a minute and helps
           everyone with a Windows on ARM device.
         </p>
         <ol className="mt-5 space-y-4">
           {STEPS.map(({ icon: Icon, title, text }, index) => (
             <li key={title} className="flex gap-3">
-              <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-blue-500/15 text-blue-300">
-                <Icon fontSize={18} />
+              <span className="fg-brand grid h-9 w-9 shrink-0 place-items-center rounded-full"
+                style={{ backgroundColor: "var(--colorBrandBackground2)" }}>
+                <Icon fontSize={20} />
               </span>
               <div>
-                <p className="text-sm font-semibold text-neutral-100">
+                <p className="text-sm font-semibold fg1">
                   {index + 1}. {title}
                 </p>
-                <p className="text-sm text-neutral-400">{text}</p>
+                <p className="text-sm fg3">{text}</p>
               </div>
             </li>
           ))}
@@ -226,7 +227,7 @@ export function ContributeProvider({ children }: { children: React.ReactNode }) 
                 />
               ) : infoIsError ? (
                 <div className="flex flex-col items-center gap-3 py-10 text-center">
-                  <p className="text-sm text-neutral-300">
+                  <p className="text-sm fg2">
                     The form couldn&apos;t load. Check your connection and try
                     again.
                   </p>

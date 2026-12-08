@@ -88,24 +88,27 @@ body {
 }
 
 /* ------------------------------------------------------------------------
- * Site design layer.
+ * Site design layer — Fluent 2.
  *
- * Fluent supplies form controls, dialogs and menus; everything else (layout,
- * buttons that are really links, chips, surfaces) is styled here so the same
- * look holds on every page whether or not it renders Fluent components.
+ * Fluent components cover form controls, dialogs, menus and drawers. The few
+ * pieces that are plain HTML (links styled as buttons, filter pills, panels)
+ * are styled here strictly from Fluent's design tokens, which FluentProvider
+ * publishes as CSS custom properties: the same colours, corner radii, shadows,
+ * focus indicator and type sizes as a Fluent <Button>, <ToggleButton> or
+ * <Card>, so nothing on the page drifts from Microsoft's design language.
  * --------------------------------------------------------------------- */
 
 :root {
-  /* Page canvas: a little deeper than Fluent's #292929 so cards and inputs
-     read as raised surfaces instead of blending into the background. */
-  --page-bg: #111114;
+  /* Fluent webDarkTheme colorNeutralBackground1 — the canvas FluentProvider
+     paints. Mirrored on html/body so overscroll matches it exactly. */
+  --page-bg: #292929;
   --header-h: 3.5rem;
   color-scheme: dark;
 }
 
 @media (min-width: 640px) {
   :root {
-    --header-h: 4rem;
+    --header-h: 3.75rem;
   }
 }
 
@@ -121,48 +124,154 @@ body {
   -moz-osx-font-smoothing: grayscale;
 }
 
+/* Fluent's focus indicator: a 2px stroke in colorStrokeFocus2, keyboard only. */
+.fluent-focus:focus-visible,
+.btn:focus-visible,
+.chip:focus-visible {
+  outline: 2px solid var(--colorStrokeFocus2);
+  outline-offset: 1px;
+}
+
 @layer components {
-  /* Raised panel used for cards, lists and callouts. */
+  /* Card: Fluent "filled-alternative" surface, the one this site already uses. */
   .surface {
-    @apply rounded-2xl border border-white/[0.07] bg-white/[0.025];
+    background-color: var(--colorNeutralBackground2);
+    border: 1px solid var(--colorNeutralStroke3);
+    border-radius: var(--borderRadiusXLarge);
+    box-shadow: var(--shadow4);
   }
 
-  .btn {
-    @apply inline-flex shrink-0 select-none items-center justify-center gap-2 whitespace-nowrap rounded-lg font-medium leading-none outline-none transition-colors duration-150;
-    @apply h-9 px-3.5 text-sm;
-    @apply focus-visible:ring-2 focus-visible:ring-blue-400 focus-visible:ring-offset-2 focus-visible:ring-offset-[#111114];
-    @apply disabled:pointer-events-none disabled:opacity-50;
+  /* Clickable card: Fluent Card hover state. */
+  .surface-interactive {
+    transition: background-color var(--durationFaster) var(--curveEasyEase),
+      border-color var(--durationFaster) var(--curveEasyEase);
   }
-  .btn svg {
-    @apply shrink-0;
+  .surface-interactive:hover {
+    background-color: var(--colorNeutralBackground2Hover);
+    border-color: var(--colorNeutralStroke2);
+    box-shadow: var(--shadow8);
+  }
+
+  /* Button — mirrors Fluent v9 <Button> (medium: 32px, 4px radius, semibold). */
+  .btn {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-height: 32px;
+    padding: 5px 12px;
+    border: 1px solid transparent;
+    border-radius: var(--borderRadiusMedium);
+    font-family: var(--fontFamilyBase);
+    font-size: var(--fontSizeBase300);
+    line-height: var(--lineHeightBase300);
+    font-weight: var(--fontWeightSemibold);
+    white-space: nowrap;
+    user-select: none;
+    cursor: pointer;
+    transition: background-color var(--durationFaster) var(--curveEasyEase),
+      border-color var(--durationFaster) var(--curveEasyEase),
+      color var(--durationFaster) var(--curveEasyEase);
+  }
+  .btn > svg {
+    flex-shrink: 0;
+    font-size: 20px;
+  }
+  .btn:disabled,
+  .btn[aria-disabled="true"] {
+    cursor: not-allowed;
+    background-color: var(--colorNeutralBackgroundDisabled);
+    border-color: var(--colorNeutralStrokeDisabled);
+    color: var(--colorNeutralForegroundDisabled);
   }
   .btn-lg {
-    @apply h-11 px-5 text-[15px];
+    min-height: 40px;
+    padding: 8px 16px;
+    font-size: var(--fontSizeBase400);
+    line-height: var(--lineHeightBase400);
   }
   .btn-sm {
-    @apply h-8 px-2.5 text-[13px];
+    min-height: 24px;
+    padding: 3px 8px;
+    gap: 4px;
+    border-radius: var(--borderRadiusSmall);
+    font-size: var(--fontSizeBase200);
+    line-height: var(--lineHeightBase200);
+    font-weight: var(--fontWeightRegular);
   }
   .btn-icon {
-    @apply w-9 px-0;
+    min-width: 32px;
+    padding-left: 0;
+    padding-right: 0;
   }
+  /* appearance="primary" */
   .btn-primary {
-    @apply bg-blue-600 text-white shadow-sm shadow-blue-950/50 hover:bg-blue-500 active:bg-blue-700;
+    background-color: var(--colorBrandBackground);
+    color: var(--colorNeutralForegroundOnBrand);
   }
+  .btn-primary:hover {
+    background-color: var(--colorBrandBackgroundHover);
+  }
+  .btn-primary:active {
+    background-color: var(--colorBrandBackgroundPressed);
+  }
+  /* appearance="secondary" (Fluent's default button) */
   .btn-secondary {
-    @apply border border-white/10 bg-white/[0.06] text-neutral-100 hover:border-white/20 hover:bg-white/10;
+    background-color: var(--colorNeutralBackground1);
+    border-color: var(--colorNeutralStroke1);
+    color: var(--colorNeutralForeground1);
   }
+  .btn-secondary:hover {
+    background-color: var(--colorNeutralBackground1Hover);
+    border-color: var(--colorNeutralStroke1Hover);
+  }
+  .btn-secondary:active {
+    background-color: var(--colorNeutralBackground1Pressed);
+    border-color: var(--colorNeutralStroke1Pressed);
+  }
+  /* appearance="subtle" */
   .btn-ghost {
-    @apply text-neutral-300 hover:bg-white/[0.07] hover:text-white;
+    background-color: var(--colorSubtleBackground);
+    color: var(--colorNeutralForeground2);
+  }
+  .btn-ghost:hover {
+    background-color: var(--colorSubtleBackgroundHover);
+    color: var(--colorNeutralForeground2Hover);
+  }
+  .btn-ghost:active {
+    background-color: var(--colorSubtleBackgroundPressed);
   }
 
-  /* Filter pill. `aria-pressed="true"` is the selected state. */
+  /* Filter pill — Fluent <ToggleButton shape="circular">; checked uses the
+     brand tint Fluent applies to selected items. */
   .chip {
-    @apply inline-flex h-9 shrink-0 items-center gap-2 whitespace-nowrap rounded-full border border-white/10 bg-white/[0.03] px-3.5 text-sm text-neutral-300 outline-none transition-colors duration-150;
-    @apply hover:border-white/20 hover:bg-white/[0.07] hover:text-white;
-    @apply focus-visible:ring-2 focus-visible:ring-blue-400;
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    gap: 6px;
+    min-height: 32px;
+    padding: 5px 12px;
+    border: 1px solid var(--colorNeutralStroke1);
+    border-radius: var(--borderRadiusCircular);
+    background-color: var(--colorNeutralBackground1);
+    color: var(--colorNeutralForeground1);
+    font-size: var(--fontSizeBase300);
+    line-height: var(--lineHeightBase300);
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background-color var(--durationFaster) var(--curveEasyEase),
+      border-color var(--durationFaster) var(--curveEasyEase);
+  }
+  .chip:hover {
+    background-color: var(--colorNeutralBackground1Hover);
+    border-color: var(--colorNeutralStroke1Hover);
   }
   .chip[aria-pressed="true"] {
-    @apply border-blue-400/60 bg-blue-500/15 text-white;
+    background-color: var(--colorBrandBackground2);
+    border-color: var(--colorBrandStroke1);
+    color: var(--colorNeutralForeground1);
+    font-weight: var(--fontWeightSemibold);
   }
 
   /* Horizontally scrolling row that bleeds to the screen edge on phones. */
@@ -175,8 +284,256 @@ body {
     display: none;
   }
 
+  /* Fluent type ramp (sizes/line heights from the theme, semibold weights). */
+  .type-largetitle {
+    font-size: var(--fontSizeHero900);
+    line-height: var(--lineHeightHero900);
+    font-weight: var(--fontWeightSemibold);
+  }
+  .type-title1 {
+    font-size: var(--fontSizeHero800);
+    line-height: var(--lineHeightHero800);
+    font-weight: var(--fontWeightSemibold);
+  }
+  .type-title2 {
+    font-size: var(--fontSizeHero700);
+    line-height: var(--lineHeightHero700);
+    font-weight: var(--fontWeightSemibold);
+  }
+  .type-title3 {
+    font-size: var(--fontSizeBase600);
+    line-height: var(--lineHeightBase600);
+    font-weight: var(--fontWeightSemibold);
+  }
+  .type-subtitle1 {
+    font-size: var(--fontSizeBase500);
+    line-height: var(--lineHeightBase500);
+    font-weight: var(--fontWeightSemibold);
+  }
+  .type-subtitle2 {
+    font-size: var(--fontSizeBase400);
+    line-height: var(--lineHeightBase400);
+    font-weight: var(--fontWeightSemibold);
+  }
+  .type-body2 {
+    font-size: var(--fontSizeBase400);
+    line-height: var(--lineHeightBase400);
+  }
+  .type-body1 {
+    font-size: var(--fontSizeBase300);
+    line-height: var(--lineHeightBase300);
+  }
+  .type-caption1 {
+    font-size: var(--fontSizeBase200);
+    line-height: var(--lineHeightBase200);
+  }
+
+  /* Section kicker: sentence case, semibold, brand colour (no all-caps —
+     Fluent 2 uses sentence case throughout). */
   .eyebrow {
-    @apply text-xs font-semibold uppercase tracking-[0.14em] text-blue-300/90;
+    font-size: var(--fontSizeBase300);
+    line-height: var(--lineHeightBase300);
+    font-weight: var(--fontWeightSemibold);
+    color: var(--colorBrandForeground1);
+  }
+
+  .fg1 { color: var(--colorNeutralForeground1); }
+  .fg2 { color: var(--colorNeutralForeground2); }
+  .fg3 { color: var(--colorNeutralForeground3); }
+  .fg4 { color: var(--colorNeutralForeground4); }
+  .fg-brand { color: var(--colorBrandForeground1); }
+
+  /* Neutral link used in lists (footer, breadcrumbs). */
+  .subtle-link {
+    color: var(--colorNeutralForeground2);
+  }
+  .subtle-link:hover {
+    color: var(--colorNeutralForeground1);
+    text-decoration: underline;
+  }
+
+  /* Fluent <Skeleton> stencil. */
+  .skeleton {
+    background-color: var(--colorNeutralStencil1);
+    animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+  }
+
+  /* List rows inside a surface — Fluent DataGrid row hover and dividers. */
+  .list-divide > * + * {
+    border-top: 1px solid var(--colorNeutralStroke3);
+  }
+  .list-row {
+    transition: background-color var(--durationFaster) var(--curveEasyEase);
+  }
+  .list-row:hover {
+    background-color: var(--colorNeutralBackground2Hover);
+  }
+
+  /* Square app icon tile (Fluent avatar shape="square"). */
+  .app-tile {
+    border-radius: var(--borderRadiusMedium);
+    background-color: var(--colorNeutralBackground3);
+    border: 1px solid var(--colorNeutralStroke3);
+  }
+
+  /* Upvote: a Fluent outline ToggleButton stacked vertically. */
+  .vote-btn {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    height: 48px;
+    border: 1px solid var(--colorNeutralStroke1);
+    border-radius: var(--borderRadiusMedium);
+    background-color: var(--colorNeutralBackground1);
+    color: var(--colorNeutralForeground2);
+    font-size: var(--fontSizeBase200);
+    line-height: var(--lineHeightBase200);
+    font-weight: var(--fontWeightSemibold);
+    font-variant-numeric: tabular-nums;
+  }
+  .vote-btn > svg {
+    font-size: 20px;
+  }
+  .vote-btn:hover {
+    background-color: var(--colorNeutralBackground1Hover);
+    border-color: var(--colorNeutralStroke1Hover);
+    color: var(--colorNeutralForeground1);
+  }
+  .vote-btn[aria-pressed="true"] {
+    background-color: var(--colorBrandBackground2);
+    border-color: var(--colorBrandStroke1);
+    color: var(--colorBrandForeground2);
+  }
+
+  /* Inline promotional message — Fluent MessageBar (informative, brand). */
+  .promo-banner {
+    border: 1px solid var(--colorBrandStroke2);
+    border-radius: var(--borderRadiusMedium);
+    background-color: var(--colorBrandBackground2);
+  }
+  .promo-banner:hover {
+    border-color: var(--colorBrandStroke1);
+  }
+
+  /* Selectable option (Fluent selectable Card / Radio-card pattern). */
+  .choice-tile {
+    position: relative;
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 12px;
+    text-align: left;
+    border: 1px solid var(--colorNeutralStroke1);
+    border-radius: var(--borderRadiusMedium);
+    background-color: var(--colorNeutralBackground1);
+    transition: background-color var(--durationFaster) var(--curveEasyEase),
+      border-color var(--durationFaster) var(--curveEasyEase);
+  }
+  .choice-tile:hover {
+    background-color: var(--colorNeutralBackground1Hover);
+    border-color: var(--colorNeutralStroke1Hover);
+  }
+  .choice-tile[aria-pressed="true"] {
+    background-color: var(--colorNeutralBackground1Selected);
+    border-color: var(--colorBrandStroke1);
+    box-shadow: inset 0 0 0 1px var(--colorBrandStroke1);
+  }
+  .choice-tile-unavailable,
+  .choice-tile-unavailable:hover {
+    cursor: not-allowed;
+    background-color: var(--colorNeutralBackground1);
+    border-color: var(--colorNeutralStrokeDisabled);
+    opacity: 0.6;
+  }
+
+  .success-fg {
+    color: var(--colorPaletteGreenForeground1);
+  }
+
+  .hairline {
+    border-color: var(--colorNeutralStroke3);
+  }
+
+  .fluent-link {
+    color: var(--colorBrandForegroundLink);
+  }
+  .fluent-link:hover {
+    color: var(--colorBrandForegroundLinkHover);
+    text-decoration: underline;
+  }
+
+  /* Drawer navigation row — mirrors Fluent <NavItem>: 40px, 4px radius,
+     subtle hover, and a brand pill on the leading edge when selected. */
+  .drawer-item {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 40px;
+    padding: 0 12px;
+    border-radius: var(--borderRadiusMedium);
+    font-size: var(--fontSizeBase300);
+    line-height: var(--lineHeightBase300);
+    color: var(--colorNeutralForeground2);
+  }
+  .drawer-item > svg {
+    flex-shrink: 0;
+    font-size: 20px;
+  }
+  .drawer-item:hover {
+    background-color: var(--colorSubtleBackgroundHover);
+    color: var(--colorNeutralForeground2Hover);
+  }
+  .drawer-item-active {
+    background-color: var(--colorSubtleBackgroundSelected);
+    color: var(--colorNeutralForeground1);
+    font-weight: var(--fontWeightSemibold);
+  }
+  .drawer-item-active::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 50%;
+    width: 3px;
+    height: 18px;
+    transform: translateY(-50%);
+    border-radius: var(--borderRadiusCircular);
+    background-color: var(--colorCompoundBrandStroke);
+  }
+
+  /* Plain-text nav link styled as a Fluent Tab, with the brand indicator. */
+  .nav-tab {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    height: 100%;
+    padding: 0 10px;
+    font-size: var(--fontSizeBase300);
+    color: var(--colorNeutralForeground2);
+  }
+  .nav-tab:hover {
+    color: var(--colorNeutralForeground1);
+  }
+  .nav-tab:hover::after {
+    background-color: var(--colorNeutralStroke1Hover);
+  }
+  .nav-tab::after {
+    content: "";
+    position: absolute;
+    left: 10px;
+    right: 10px;
+    bottom: 0;
+    height: 3px;
+    border-radius: var(--borderRadiusCircular);
+    background-color: transparent;
+  }
+  .nav-tab[aria-current="page"] {
+    color: var(--colorNeutralForeground1);
+    font-weight: var(--fontWeightSemibold);
+  }
+  .nav-tab[aria-current="page"]::after {
+    background-color: var(--colorCompoundBrandStroke);
   }
 }
 

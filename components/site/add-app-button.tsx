@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { Plus } from "lucide-react";
+import { Add20Regular } from "@fluentui/react-icons";
 import { cn } from "@/lib/utils";
 import { useContribute } from "@/components/contribute/contribute-provider";
 
@@ -35,7 +35,7 @@ export function AddAppButton({
         className,
       )}
     >
-      <Plus size={size === "lg" ? 18 : 16} strokeWidth={2.5} aria-hidden />
+      <Add20Regular aria-hidden />
       {label}
     </button>
   );

@@ -27,7 +27,7 @@ const useStyles = makeStyles({
     gap: tokens.spacingVerticalM,
     backgroundColor: tokens.colorNeutralBackground2,
     padding: "20px",
-    borderRadius: "16px",
+    borderRadius: tokens.borderRadiusXLarge,
     marginBottom: "32px",
     "@media (min-width: 640px)": { padding: "24px" },
   },
@@ -107,7 +107,7 @@ export default function Reviews({ postId, initialReviews }: ReviewsProps) {
   return (
     <div className={styles.root}>
       <div className={styles.header}>
-        <h2 className="text-lg font-semibold text-white">Experience reviews</h2>
+        <h2 className="type-subtitle1 fg1">Experience reviews</h2>
         {isSignedIn && !userReview && (
           <Button appearance="primary" onClick={openNewReview} size="large">
             Write a Review
@@ -165,7 +165,7 @@ export default function Reviews({ postId, initialReviews }: ReviewsProps) {
               </Button>
               <Button
                 appearance="primary"
-                className="!bg-red-600 !text-white hover:!bg-red-700"
+                className="!bg-red-600 !fg1 hover:!bg-red-700"
                 onClick={confirmDelete}
                 disabled={deleteReview.isPending}
               >

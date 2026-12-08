@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import dynamic from "next/dynamic";
-import { ChevronDown, ChevronUp } from "lucide-react";
+import { ChevronDown16Regular, ChevronUp16Regular } from "@fluentui/react-icons";
 import { BlogCard } from "@/components/blog/blog-card";
 import type { BlogPostWithAuthor } from "@/lib/types/prisma/prisma-types";
 import { BlogCardSkeleton } from "./blog-card-skeleton";
@@ -43,8 +43,7 @@ export const BlogSection: React.FC<BlogSectionProps> = ({
     <section id="news" aria-labelledby="news-heading">
       <div className="mb-4 flex items-end justify-between gap-4">
         <div>
-          <p className="eyebrow">News</p>
-          <h2 id="news-heading" className="mt-1 text-xl font-semibold tracking-tight text-white sm:text-2xl">
+          <h2 id="news-heading" className="type-title3 fg1">
             Latest from Windows on ARM
           </h2>
         </div>
@@ -58,7 +57,7 @@ export const BlogSection: React.FC<BlogSectionProps> = ({
               onClick={() => setExpanded(!expanded)}
             >
               {expanded ? "Show less" : "Show all"}
-              {expanded ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
+              {expanded ? <ChevronUp16Regular /> : <ChevronDown16Regular />}
             </button>
           )}
         </div>

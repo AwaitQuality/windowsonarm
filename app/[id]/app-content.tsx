@@ -55,11 +55,11 @@ export default function AppContent({
         <ForumMessages postId={app.id} />
 
         <Card
-          className="mb-8 !rounded-2xl !p-5 sm:!p-6"
+          className="mb-8 !rounded-lg !p-5 sm:!p-6"
           appearance={"filled-alternative"}
           size="large"
         >
-          <h2 className="mb-4 text-lg font-semibold text-white">Comments</h2>
+          <h2 className="mb-4 type-subtitle1 fg1">Comments</h2>
           <Giscus
             repo="AwaitQuality/windowsonarm"
             repoId="R_kgDOMUHZaw"

@@ -4,7 +4,7 @@ import React from "react";
 import { aqApi } from "@/lib/http/client";
 import { useQuery } from "@tanstack/react-query";
 import { useInfoQuery, usePostsQuery } from "@/lib/hooks/usePosts";
-import { Info } from "lucide-react";
+import { Info16Regular } from "@fluentui/react-icons";
 import { Container } from "@/components/ui/container";
 import ShareButton from "@/components/share-button";
 import AppList from "@/components/home/app-list";
@@ -104,39 +104,34 @@ export default function HomeView({
 
   return (
     <>
-      <section className="relative isolate overflow-hidden">
-        {/* Soft glow behind the hero; purely decorative. */}
-        <div
-          aria-hidden
-          className="pointer-events-none absolute inset-x-0 -top-40 -z-10 mx-auto h-[28rem] max-w-4xl rounded-full bg-gradient-to-br from-blue-600/25 via-indigo-600/15 to-transparent blur-3xl"
-        />
-        <Container className="pb-10 pt-10 text-center sm:pb-14 sm:pt-16">
-          <p className="mx-auto inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.04] px-3 py-1 text-xs font-medium text-neutral-300">
-            <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" aria-hidden />
-            Community-maintained compatibility list
-          </p>
-          <h1 className="mx-auto mt-5 max-w-3xl text-balance text-[2rem] font-semibold leading-[1.1] tracking-tight text-white sm:text-5xl lg:text-6xl">
-            Does it run on{" "}
-            <span className="bg-gradient-to-r from-blue-400 to-indigo-300 bg-clip-text text-transparent">
-              Windows on ARM
-            </span>
-            ?
-          </h1>
-          <p className="mx-auto mt-4 max-w-2xl text-pretty text-base leading-7 text-neutral-400 sm:text-lg">
-            Check whether your apps and games run natively, through emulation,
-            or not at all on Snapdragon-powered Windows PCs — tested and voted
-            on by the community.
-          </p>
+      <section aria-labelledby="hero-heading">
+        <Container className="pb-8 pt-8 sm:pb-12 sm:pt-12 lg:pt-14">
+          <div className="max-w-3xl">
+            <p className="type-body1 fg-brand font-semibold">
+              Community-maintained compatibility list
+            </p>
+            <h1
+              id="hero-heading"
+              className="type-title2 sm:type-title1 lg:type-largetitle fg1 mt-2 text-balance"
+            >
+              Does it run on Windows on ARM?
+            </h1>
+            <p className="type-body2 fg2 mt-3 max-w-2xl text-pretty">
+              Check whether your apps and games run natively, through
+              emulation, or not at all on Snapdragon-powered Windows PCs —
+              tested and voted on by the community.
+            </p>
 
-          <SearchField
-            value={searchBox}
-            onCommit={setSearchBox}
-            className="mx-auto mt-8 max-w-2xl"
-          />
+            <SearchField
+              value={searchBox}
+              onCommit={setSearchBox}
+              className="mt-6 max-w-2xl"
+            />
 
-          <div className="mt-5 flex flex-wrap items-center justify-center gap-2">
-            <AddAppButton size="lg" />
-            <ShareButton />
+            <div className="mt-4 flex flex-wrap items-center gap-2">
+              <AddAppButton />
+              <ShareButton />
+            </div>
           </div>
         </Container>
       </section>
@@ -152,16 +147,12 @@ export default function HomeView({
         <section id="apps" aria-labelledby="apps-heading" className="space-y-5">
           <div className="flex flex-wrap items-end justify-between gap-3">
             <div className="min-w-0">
-              <p className="eyebrow">Compatibility list</p>
-              <h2
-                id="apps-heading"
-                className="mt-1 truncate text-xl font-semibold tracking-tight text-white sm:text-2xl"
-              >
+              <h2 id="apps-heading" className="type-title3 fg1 truncate">
                 {listTitle}
               </h2>
             </div>
             {!hasNoFilters && (
-              <button type="button" className="btn btn-ghost btn-sm" onClick={clearFilters}>
+              <button type="button" className="btn btn-ghost" onClick={clearFilters}>
                 Clear filters
               </button>
             )}
@@ -175,8 +166,8 @@ export default function HomeView({
             setSelectedCategory={setSelectedCategory}
           />
 
-          <p className="flex items-start gap-2 text-[13px] leading-5 text-neutral-500">
-            <Info size={15} className="mt-0.5 shrink-0" aria-hidden />
+          <p className="type-caption1 fg3 flex items-start gap-1.5">
+            <Info16Regular className="shrink-0" aria-hidden />
             <span>
               Statuses come from the community and may be out of date. Tried an
               app? Open it and vote on its status, or{" "}
@@ -184,7 +175,7 @@ export default function HomeView({
                 href={LINKS.reportIssue}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-neutral-300 underline decoration-white/20 underline-offset-2 hover:text-white"
+                className="fluent-link"
               >
                 report wrong info
               </a>

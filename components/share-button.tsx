@@ -8,9 +8,15 @@ import {
   DialogTitle,
   DialogTrigger,
   Divider,
+  Input,
 } from "@fluentui/react-components";
 import React, { useState } from "react";
-import { Check, Link2, Share2, X } from "lucide-react";
+import {
+  Checkmark16Regular,
+  Dismiss20Regular,
+  Link16Regular,
+  Share20Regular,
+} from "@fluentui/react-icons";
 import { cn } from "@/lib/utils";
 import {
   EmailIcon,
@@ -64,7 +70,7 @@ const ShareButton = ({
             type="button"
             className={cn("btn btn-secondary", size === "lg" && "btn-lg", className)}
           >
-            <Share2 size={size === "lg" ? 18 : 16} aria-hidden />
+            <Share20Regular aria-hidden />
             {label}
           </button>
         </DialogTrigger>
@@ -73,7 +79,7 @@ const ShareButton = ({
             <DialogTitle
               action={
                 <DialogTrigger action="close" disableButtonEnhancement>
-                  <Button appearance="subtle" aria-label="Close" icon={<X size={18} />} />
+                  <Button appearance="subtle" aria-label="Close" icon={<Dismiss20Regular />} />
                 </DialogTrigger>
               }
             >
@@ -85,15 +91,15 @@ const ShareButton = ({
               </Body1>
 
               <div className="flex gap-2">
-                <input
+                <Input
                   readOnly
                   value={url}
                   aria-label="Page link"
                   onFocus={(e) => e.currentTarget.select()}
-                  className="h-9 min-w-0 flex-1 rounded-lg border border-white/10 bg-white/[0.04] px-3 text-sm text-neutral-300 outline-none focus:border-blue-400/60"
+                  className="min-w-0 flex-1"
                 />
                 <button type="button" className="btn btn-primary" onClick={copy}>
-                  {copied ? <Check size={16} aria-hidden /> : <Link2 size={16} aria-hidden />}
+                  {copied ? <Checkmark16Regular aria-hidden /> : <Link16Regular aria-hidden />}
                   {copied ? "Copied" : "Copy link"}
                 </button>
               </div>

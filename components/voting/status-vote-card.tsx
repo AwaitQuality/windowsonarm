@@ -2,7 +2,13 @@
 
 import React from "react";
 import { useAuth } from "@clerk/nextjs";
-import { Check, CheckCircle2, Loader2, LogIn, Users } from "lucide-react";
+import { Badge, ProgressBar, Spinner } from "@fluentui/react-components";
+import {
+  CheckmarkCircle16Filled,
+  CheckmarkCircle20Filled,
+  PeopleCommunity20Regular,
+  PersonArrowRight20Regular,
+} from "@fluentui/react-icons";
 import { FullPost } from "@/lib/types/prisma/prisma-types";
 import { InfoResponse } from "@/lib/backend/response/info/InfoResponse";
 import { useToast } from "@/lib/hooks/useToast";
@@ -94,50 +100,50 @@ export default function StatusVoteCard({
     <section
       id="status-vote"
       aria-labelledby="status-vote-heading"
-      className="surface relative overflow-hidden border-blue-400/25 bg-gradient-to-br from-blue-500/[0.08] via-transparent to-transparent p-5 sm:p-7"
+      className="surface p-4 sm:p-6"
+      style={{ borderColor: "var(--colorBrandStroke2)" }}
     >
       <div className="flex flex-col gap-5 lg:flex-row lg:items-start lg:justify-between">
         <div className="max-w-2xl">
           <p className="eyebrow flex items-center gap-1.5">
-            <Users size={14} aria-hidden />
+            <PeopleCommunity20Regular aria-hidden />
             Community vote
           </p>
           <h2
             id="status-vote-heading"
-            className="mt-2 text-xl font-semibold tracking-tight text-white sm:text-2xl"
+            className="type-title3 fg1 mt-1"
           >
             {title}
           </h2>
-          <p className="mt-1.5 text-sm leading-6 text-neutral-400 sm:text-[15px]">
+          <p className="type-body1 fg2 mt-1">
             {lead}{" "}
-            <span className="text-neutral-300">
+            <span className="fg1">
               When {COMMUNITY_VOTE_THRESHOLD} people pick the same answer, the
               listed status updates automatically.
             </span>
           </p>
         </div>
 
-        <div className="shrink-0 lg:w-64 lg:pt-7">
+        <div className="shrink-0 lg:w-64 lg:pt-8">
           {votesToDecide > 0 ? (
             <>
-              <div className="flex items-baseline justify-between text-sm">
-                <span className="text-neutral-300">Votes to decide</span>
-                <span className="tabular-nums text-neutral-400">
+              <div className="type-body1 flex items-baseline justify-between">
+                <span className="fg2">Votes to decide</span>
+                <span className="tabular-nums fg3">
                   {leadingCount} / {COMMUNITY_VOTE_THRESHOLD}
                 </span>
               </div>
-              <div className="mt-2 h-2 overflow-hidden rounded-full bg-white/[0.07]">
-                <div
-                  className="h-full rounded-full bg-blue-500 transition-[width] duration-500"
-                  style={{
-                    width: `${(leadingCount / COMMUNITY_VOTE_THRESHOLD) * 100}%`,
-                  }}
-                />
-              </div>
+              <ProgressBar
+                className="mt-2"
+                thickness="large"
+                max={COMMUNITY_VOTE_THRESHOLD}
+                value={leadingCount}
+                aria-label="Votes to decide"
+              />
             </>
           ) : (
-            <p className="flex items-center gap-2 text-sm text-emerald-300">
-              <CheckCircle2 size={16} aria-hidden />
+            <p className="type-body1 success-fg flex items-center gap-2">
+              <CheckmarkCircle16Filled aria-hidden />
               The community has confirmed a status
             </p>
           )}
@@ -147,7 +153,7 @@ export default function StatusVoteCard({
       <div
         role="group"
         aria-label="Choose a status"
-        className="mt-6 grid grid-cols-1 gap-2.5 min-[420px]:grid-cols-2 lg:grid-cols-4"
+        className="mt-5 grid grid-cols-1 gap-2 min-[420px]:grid-cols-2 lg:grid-cols-4"
       >
         {statuses.map((status) => {
           const selected = userVote === status.id;
@@ -167,51 +173,37 @@ export default function StatusVoteCard({
               aria-disabled={disabled}
               onClick={() => handleVote(status.id)}
               className={cn(
-                "group relative flex items-start gap-3 rounded-xl border p-3.5 text-left outline-none transition-all duration-150 focus-visible:ring-2 focus-visible:ring-blue-400",
-                selected
-                  ? "border-transparent ring-2"
-                  : "border-white/10 bg-white/[0.03] hover:border-white/25 hover:bg-white/[0.06]",
-                unavailable && !selected && "cursor-not-allowed opacity-60 hover:border-white/10 hover:bg-white/[0.03]",
+                "choice-tile fluent-focus",
+                unavailable && !selected && "choice-tile-unavailable",
               )}
-              style={
-                selected
-                  ? ({
-                      backgroundColor: `${status.color}1f`,
-                      "--tw-ring-color": status.color,
-                    } as React.CSSProperties)
-                  : undefined
-              }
             >
               <span
                 aria-hidden
-                className="grid h-9 w-9 shrink-0 place-items-center rounded-lg text-[18px]"
-                style={{ color: status.color, backgroundColor: `${status.color}1f` }}
+                className="mt-0.5 flex shrink-0 text-[20px]"
+                style={{ color: status.color }}
               >
                 <FluentIcon name={status.icon} />
               </span>
               <span className="min-w-0 flex-1">
                 <span className="flex items-center gap-2">
-                  <span className="font-semibold text-white">{status.name}</span>
+                  <span className="type-body1 fg1 font-semibold">{status.name}</span>
                   {current && (
-                    <span className="rounded-full bg-white/10 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-neutral-300">
+                    <Badge size="small" appearance="tint" color="informative">
                       Listed
-                    </span>
+                    </Badge>
                   )}
                 </span>
-                <span className="mt-0.5 block text-[13px] leading-5 text-neutral-400">
+                <span className="type-caption1 fg3 mt-0.5 block">
                   {status.text}
                 </span>
               </span>
               <span className="flex flex-col items-end gap-1">
-                <span className="text-sm font-semibold tabular-nums text-neutral-300">
+                <span className="type-body1 fg2 font-semibold tabular-nums">
                   {count}
                 </span>
                 {selected && (
-                  <span
-                    className="grid h-5 w-5 place-items-center rounded-full text-white"
-                    style={{ backgroundColor: status.color }}
-                  >
-                    <Check size={13} strokeWidth={3} aria-hidden />
+                  <span className="fg-brand flex text-[20px]">
+                    <CheckmarkCircle20Filled aria-hidden />
                   </span>
                 )}
               </span>
@@ -220,10 +212,10 @@ export default function StatusVoteCard({
         })}
       </div>
 
-      <div className="mt-5 flex min-h-9 flex-wrap items-center gap-x-4 gap-y-2 text-sm">
+      <div className="type-body1 mt-4 flex min-h-8 flex-wrap items-center gap-x-4 gap-y-2">
         {(isPending || busy) && (
-          <span className="flex items-center gap-2 text-neutral-400">
-            <Loader2 size={16} className="animate-spin" aria-hidden />
+          <span className="flex items-center gap-2 fg3">
+            <Spinner size="extra-tiny" aria-hidden />
             {isPending ? "Loading votes…" : "Saving your vote…"}
           </span>
         )}
@@ -234,17 +226,17 @@ export default function StatusVoteCard({
               href={signInHref(absoluteUrl(`/${app.id}#status-vote`))}
               className="btn btn-primary"
             >
-              <LogIn size={16} aria-hidden />
+              <PersonArrowRight20Regular aria-hidden />
               Sign in to vote
             </a>
-            <span className="text-neutral-400">
+            <span className="fg3">
               Free and takes a few seconds — it keeps votes honest.
             </span>
           </>
         )}
 
         {hintCountsAsVote && (
-          <span className="text-neutral-400">
+          <span className="fg3">
             You added this app, so the status you submitted already counts as
             your vote.
           </span>
@@ -252,14 +244,14 @@ export default function StatusVoteCard({
 
         {canVote && !busy && votedStatus && (
           <>
-            <span className="flex items-center gap-2 text-emerald-300">
-              <CheckCircle2 size={16} aria-hidden />
+            <span className="success-fg flex items-center gap-2">
+              <CheckmarkCircle16Filled aria-hidden />
               You voted <strong className="font-semibold">{votedStatus.name}</strong>
             </span>
-            <span className="text-neutral-500">Change it anytime by picking another.</span>
+            <span className="fg3">Change it anytime by picking another.</span>
             <button
               type="button"
-              className="btn btn-ghost btn-sm"
+              className="btn btn-secondary"
               onClick={() =>
                 clearVote.mutate(undefined, {
                   onSuccess: () => notify("Vote removed"),
@@ -274,7 +266,7 @@ export default function StatusVoteCard({
         )}
 
         {canVote && !busy && !votedStatus && (
-          <span className="text-neutral-400">Pick the option that matches your experience.</span>
+          <span className="fg3">Pick the option that matches your experience.</span>
         )}
       </div>
     </section>

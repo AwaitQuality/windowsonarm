@@ -72,29 +72,29 @@ export default function AppSidebar({ app, info }: AppSidebarProps) {
   return (
     <div className="space-y-6">
       <section aria-labelledby="app-info-heading" className="surface p-5 sm:p-6">
-        <h2 id="app-info-heading" className="text-lg font-semibold text-white">
+        <h2 id="app-info-heading" className="type-subtitle1 fg1">
           App information
         </h2>
-        <dl className="mt-4 divide-y divide-white/[0.06] text-sm">
+        <dl className="mt-4 list-divide text-sm">
           <div className="flex items-center justify-between gap-4 py-2.5">
-            <dt className="text-neutral-400">Developer</dt>
-            <dd className="truncate text-right text-neutral-100">{app.company}</dd>
+            <dt className="fg3">Developer</dt>
+            <dd className="truncate text-right fg1">{app.company}</dd>
           </div>
           {app.category && (
             <div className="flex items-center justify-between gap-4 py-2.5">
-              <dt className="text-neutral-400">Category</dt>
-              <dd className="text-right text-neutral-100">{app.category.name}</dd>
+              <dt className="fg3">Category</dt>
+              <dd className="text-right fg1">{app.category.name}</dd>
             </div>
           )}
           <div className="flex items-center justify-between gap-4 py-2.5">
-            <dt className="text-neutral-400">Last updated</dt>
-            <dd className="text-right tabular-nums text-neutral-100">
+            <dt className="fg3">Last updated</dt>
+            <dd className="text-right tabular-nums fg1">
               {dayjs(app.updated_at).format("MMM D, YYYY")}
             </dd>
           </div>
           <div className="flex items-center justify-between gap-4 py-2.5">
-            <dt className="text-neutral-400">Added by</dt>
-            <dd className="flex min-w-0 items-center gap-2 text-neutral-100">
+            <dt className="fg3">Added by</dt>
+            <dd className="flex min-w-0 items-center gap-2 fg1">
               <Avatar
                 size={24}
                 aria-label={author}
@@ -105,23 +105,24 @@ export default function AppSidebar({ app, info }: AppSidebarProps) {
             </dd>
           </div>
           <div className="flex items-center justify-between gap-4 py-2.5">
-            <dt className="text-neutral-400">Views</dt>
-            <dd className="flex items-center gap-1.5 tabular-nums text-neutral-100">
-              <EyeRegular aria-hidden className="text-neutral-500" />
+            <dt className="fg3">Views</dt>
+            <dd className="flex items-center gap-1.5 tabular-nums fg1">
+              <EyeRegular aria-hidden className="fg4" />
               {(app._count?.views || 0).toLocaleString("en-US")}
             </dd>
           </div>
         </dl>
         {app.update_description && (
-          <div className="mt-4 rounded-xl bg-white/[0.04] p-3.5 text-sm">
-            <p className="font-medium text-neutral-200">What changed</p>
-            <p className="mt-1 text-neutral-400">{app.update_description}</p>
+          <div className="type-body1 mt-4 rounded p-3"
+            style={{ backgroundColor: "var(--colorNeutralBackground3)" }}>
+            <p className="font-medium fg1">What changed</p>
+            <p className="mt-1 fg3">{app.update_description}</p>
           </div>
         )}
       </section>
 
       <section aria-labelledby="app-links-heading" className="surface p-5 sm:p-6">
-        <h2 id="app-links-heading" className="text-lg font-semibold text-white">
+        <h2 id="app-links-heading" className="type-subtitle1 fg1">
           Links & actions
         </h2>
         <div className="mt-4 flex flex-col gap-2">
@@ -147,7 +148,7 @@ export default function AppSidebar({ app, info }: AppSidebarProps) {
                 <LinkRegular fontSize={16} aria-hidden />
                 Community ARM project
               </a>
-              <p className="mt-1.5 text-xs leading-5 text-neutral-500">
+              <p className="mt-1.5 text-xs leading-5 fg4">
                 Not ARM-compatible by default, but the community has made it
                 work.
               </p>
@@ -167,15 +168,15 @@ export default function AppSidebar({ app, info }: AppSidebarProps) {
             Report other wrong info
           </a>
           {isEditable && (
-            <div className="mt-2 flex flex-col gap-2 border-t border-white/[0.06] pt-4">
-              <p className="text-xs font-semibold uppercase tracking-wider text-neutral-500">
+            <div className="mt-2 flex flex-col gap-2 border-t hairline pt-4">
+              <p className="type-body1 fg1 font-semibold">
                 Admin
               </p>
               <EditPost post={app} info={info} className="w-full" />
               <Button
                 icon={<DeleteRegular />}
                 onClick={() => setIsDeleteDialogOpen(true)}
-                className="w-full !bg-red-600 !text-white hover:!bg-red-700"
+                className="w-full !bg-red-600 !fg1 hover:!bg-red-700"
                 appearance="primary"
               >
                 Delete Post
@@ -212,7 +213,7 @@ export default function AppSidebar({ app, info }: AppSidebarProps) {
                 </Button>
                 <Button
                   appearance="primary"
-                  className="!bg-red-600 !text-white hover:!bg-red-700"
+                  className="!bg-red-600 !fg1 hover:!bg-red-700"
                   onClick={handleDelete}
                 >
                   Delete

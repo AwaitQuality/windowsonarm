@@ -36,10 +36,12 @@ export function StatusBadge({
   return (
     <span
       className={cn(
-        "inline-flex max-w-full items-center gap-1.5 whitespace-nowrap rounded-full border font-medium",
-        size === "sm" && "h-6 px-2 text-xs",
-        size === "md" && "h-7 px-2.5 text-[13px]",
-        size === "lg" && "h-9 px-3.5 text-[15px] sm:h-10 sm:px-4 sm:text-base",
+        // Fluent <Badge appearance="tint" shape="circular">, tinted with the
+        // status colour: small 20px, medium 24px, large 32px, semibold.
+        "inline-flex max-w-full items-center gap-1 whitespace-nowrap rounded-full border font-semibold",
+        size === "sm" && "h-5 px-1.5 text-xs",
+        size === "md" && "h-6 px-2 text-xs",
+        size === "lg" && "h-8 gap-1.5 px-3 text-sm",
         className,
       )}
       style={{
@@ -53,7 +55,7 @@ export function StatusBadge({
           aria-hidden
           className={cn(
             "inline-flex shrink-0",
-            size === "lg" ? "text-[18px]" : "text-[14px]",
+            size === "lg" ? "text-[16px]" : "text-[12px]",
           )}
         >
           <FluentIcon name={status.icon} />
@@ -61,7 +63,7 @@ export function StatusBadge({
       )}
       <span className="truncate">{label}</span>
       {communityVoted && (
-        <CommunityVoteIndicator size={size === "lg" ? 16 : 13} />
+        <CommunityVoteIndicator size={size === "lg" ? 16 : 12} />
       )}
     </span>
   );

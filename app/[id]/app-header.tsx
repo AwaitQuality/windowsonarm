@@ -2,7 +2,11 @@
 
 import Link from "next/link";
 import dayjs from "dayjs";
-import { ChevronRight, ExternalLink, Vote } from "lucide-react";
+import {
+  ChevronRight12Regular,
+  Open20Regular,
+  Vote20Regular,
+} from "@fluentui/react-icons";
 import { FullPost } from "@/lib/types/prisma/prisma-types";
 import { Container } from "@/components/ui/container";
 import { StatusBadge } from "@/components/ui/status-badge";
@@ -10,31 +14,22 @@ import ShareButton from "@/components/share-button";
 
 export default function AppHeader({ app }: { app: FullPost }) {
   const displayStatus = app.effective_status ?? app.status;
-  const color = displayStatus?.color ?? "#3b82f6";
   const author = app.user?.username || "Anonymous";
 
   return (
-    <section className="relative isolate overflow-hidden border-b border-white/[0.06]">
-      {/* Tinted by the app's status colour, so the verdict is felt before it is read. */}
-      <div
-        aria-hidden
-        className="pointer-events-none absolute inset-0 -z-10 opacity-60"
-        style={{
-          backgroundImage: `radial-gradient(60rem 22rem at 15% -10%, ${color}33, transparent 70%), radial-gradient(40rem 20rem at 90% 0%, #4f46e522, transparent 70%)`,
-        }}
-      />
-      <Container className="py-8 sm:py-12">
-        <nav aria-label="Breadcrumb" className="mb-6 flex items-center gap-1.5 text-sm text-neutral-400">
-          <Link href="/" prefetch={false} className="transition-colors hover:text-white">
+    <section className="hairline border-b">
+      <Container className="py-6 sm:py-10">
+        <nav aria-label="Breadcrumb" className="type-body1 mb-5 flex items-center gap-1.5">
+          <Link href="/" prefetch={false} className="subtle-link fluent-focus rounded">
             All apps
           </Link>
           {app.category && (
             <>
-              <ChevronRight size={14} aria-hidden className="text-neutral-600" />
+              <ChevronRight12Regular aria-hidden className="fg3" />
               <Link
                 href={`/?category=${app.category.id}#apps`}
                 prefetch={false}
-                className="truncate transition-colors hover:text-white"
+                className="subtle-link fluent-focus truncate rounded"
               >
                 {app.category.name}
               </Link>
@@ -43,7 +38,8 @@ export default function AppHeader({ app }: { app: FullPost }) {
         </nav>
 
         <div className="flex flex-col gap-5 sm:flex-row sm:items-start sm:gap-6">
-          <span className="grid h-16 w-16 shrink-0 place-items-center overflow-hidden rounded-2xl bg-white/[0.08] p-2.5 shadow-lg shadow-black/30 ring-1 ring-inset ring-white/10 sm:h-20 sm:w-20">
+          <span className="app-tile grid h-16 w-16 shrink-0 place-items-center overflow-hidden p-2 sm:h-20 sm:w-20"
+            style={{ borderRadius: "var(--borderRadiusXLarge)", boxShadow: "var(--shadow4)" }}>
             {app.icon_url ? (
               <img
                 src={app.icon_url}
@@ -54,21 +50,21 @@ export default function AppHeader({ app }: { app: FullPost }) {
                 className="h-full w-full object-contain"
               />
             ) : (
-              <span className="text-2xl font-semibold text-neutral-200">
+              <span className="type-title2 fg2">
                 {app.title.trim().charAt(0).toUpperCase()}
               </span>
             )}
           </span>
 
           <div className="min-w-0 flex-1">
-            <h1 className="text-balance text-3xl font-semibold leading-tight tracking-tight text-white sm:text-4xl lg:text-5xl">
+            <h1 className="type-title2 sm:type-title1 lg:type-largetitle fg1 text-balance">
               Is {app.title} ARM ready?
             </h1>
             {app.company?.trim() && (
-              <p className="mt-1.5 text-neutral-400">by {app.company.trim()}</p>
+              <p className="type-body2 fg2 mt-1">by {app.company.trim()}</p>
             )}
 
-            <div className="mt-5">
+            <div className="mt-4">
               <StatusBadge
                 status={displayStatus}
                 long
@@ -77,28 +73,28 @@ export default function AppHeader({ app }: { app: FullPost }) {
               />
             </div>
 
-            <dl className="mt-5 flex flex-wrap gap-x-5 gap-y-2 text-sm text-neutral-400">
+            <dl className="type-body1 fg3 mt-4 flex flex-wrap gap-x-5 gap-y-1">
               <div className="flex gap-1.5">
                 <dt>Added</dt>
-                <dd className="text-neutral-200">
+                <dd className="fg1">
                   {dayjs(app.created_at).format("MMM D, YYYY")}
                 </dd>
               </div>
               <div className="flex gap-1.5">
                 <dt>by</dt>
-                <dd className="text-neutral-200">{author}</dd>
+                <dd className="fg1">{author}</dd>
               </div>
               <div className="flex gap-1.5">
                 <dt>Views</dt>
-                <dd className="tabular-nums text-neutral-200">
+                <dd className="fg1 tabular-nums">
                   {(app._count?.views ?? 0).toLocaleString("en-US")}
                 </dd>
               </div>
             </dl>
 
-            <div className="mt-6 flex flex-wrap gap-2">
-              <a href="#status-vote" className="btn btn-primary btn-lg">
-                <Vote size={18} aria-hidden />
+            <div className="mt-5 flex flex-wrap gap-2">
+              <a href="#status-vote" className="btn btn-primary">
+                <Vote20Regular aria-hidden />
                 Suggest a status change
               </a>
               {app.app_url && (
@@ -106,9 +102,9 @@ export default function AppHeader({ app }: { app: FullPost }) {
                   href={app.app_url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="btn btn-secondary btn-lg"
+                  className="btn btn-secondary"
                 >
-                  <ExternalLink size={17} aria-hidden />
+                  <Open20Regular aria-hidden />
                   Official website
                 </a>
               )}

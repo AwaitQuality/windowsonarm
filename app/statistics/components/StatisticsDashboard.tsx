@@ -60,10 +60,10 @@ function DashboardShell({ children }: { children: React.ReactNode }) {
     <Container className="py-10 sm:py-14">
       <header className="mb-8 sm:mb-10">
         <p className="eyebrow">Statistics</p>
-        <h1 className="mt-1 text-3xl font-semibold tracking-tight text-white sm:text-4xl">
+        <h1 className="type-title2 sm:type-title1 fg1 mt-1">
           The list in numbers
         </h1>
-        <p className="mt-2 max-w-2xl text-neutral-400">
+        <p className="mt-2 max-w-2xl fg3">
           How many apps run on Windows on ARM, how they run, and what the
           community has been adding, reviewing and viewing lately.
         </p>

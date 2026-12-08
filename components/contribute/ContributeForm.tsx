@@ -36,8 +36,9 @@ const Section = ({
   children: React.ReactNode;
 }) => (
   <fieldset className="flex flex-col gap-4">
-    <legend className="mb-3 flex items-center gap-2 text-sm font-semibold text-neutral-100">
-      <span className="grid h-6 w-6 place-items-center rounded-full bg-blue-500/15 text-xs text-blue-300">
+    <legend className="type-subtitle2 fg1 mb-3 flex items-center gap-2">
+      <span className="type-caption1 grid h-6 w-6 place-items-center rounded-full font-semibold"
+        style={{ backgroundColor: "var(--colorBrandBackground)", color: "var(--colorNeutralForegroundOnBrand)" }}>
         {step}
       </span>
       {title}
@@ -59,9 +60,9 @@ const ContributeForm: React.FC<ContributeFormProps> = ({
       <DialogBody>
         <DialogTitle>Add an app</DialogTitle>
         <DialogContent className={"flex flex-col gap-6"}>
-          <p className="text-sm text-neutral-400">
+          <p className="text-sm fg3">
             Fill in what you know. If you haven&apos;t tested it on ARM yet,
-            pick <strong className="text-neutral-200">Ask the community to
+            pick <strong className="fg1">Ask the community to
             test</strong> — other users will vote on how it runs.
           </p>
 

@@ -59,7 +59,7 @@ export function LegalPage({ title, lastUpdated, children }: LegalPageProps) {
       <h1 className="mb-8 mt-1 block text-balance" style={titleStyle}>
         {title}
       </h1>
-      <div style={cardStyle} className="surface !rounded-2xl">
+      <div style={cardStyle} className="surface !rounded-lg">
         <div className="px-5 pt-5 sm:px-8 sm:pt-8">
           <p
             className="block"

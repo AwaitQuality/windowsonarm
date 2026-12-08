@@ -2,7 +2,7 @@
 
 import React, { useMemo } from "react";
 import type { UseQueryResult } from "@tanstack/react-query";
-import { LayoutGrid } from "lucide-react";
+import { Grid16Regular } from "@fluentui/react-icons";
 import { InfoResponse } from "@/lib/backend/response/info/InfoResponse";
 import { FluentIcon } from "@/lib/hooks/useFluentIcon";
 import { cn } from "@/lib/utils";
@@ -27,7 +27,7 @@ function FilterRow({
 }) {
   return (
     <div className="grid gap-2 md:grid-cols-[5.5rem_1fr] md:items-start">
-      <p className="pt-0 text-xs font-semibold uppercase tracking-wider text-neutral-500 md:pt-2.5">
+      <p className="type-body1 fg2 font-semibold md:pt-1.5">
         {label}
       </p>
       <div className="scroll-row md:mx-0 md:flex-wrap md:overflow-visible md:px-0">
@@ -40,13 +40,13 @@ function FilterRow({
 function FiltersSkeleton() {
   return (
     <div aria-label="Loading filters" className="space-y-4">
-      <div className="h-2 w-full animate-pulse rounded-full bg-white/[0.06]" />
+      <div className="skeleton h-1 w-full rounded-full" />
       {[0, 1].map((row) => (
         <div key={row} className="flex gap-2 overflow-hidden">
           {Array.from({ length: 6 }).map((_, i) => (
             <div
               key={i}
-              className="h-9 w-24 shrink-0 animate-pulse rounded-full bg-white/[0.06]"
+              className="skeleton h-8 w-24 shrink-0 rounded-full"
             />
           ))}
         </div>
@@ -89,11 +89,11 @@ export function Filters({
 
   if (isError) {
     return (
-      <div className="surface flex flex-wrap items-center justify-between gap-3 p-4 text-sm">
-        <span className="text-neutral-300">
+      <div className="surface type-body1 flex flex-wrap items-center justify-between gap-3 p-4">
+        <span className="fg2">
           Filters couldn&apos;t load. The list below still works.
         </span>
-        <button type="button" className="btn btn-secondary btn-sm" onClick={() => refetch()}>
+        <button type="button" className="btn btn-secondary" onClick={() => refetch()}>
           Retry
         </button>
       </div>
@@ -107,7 +107,8 @@ export function Filters({
       {/* Share of the whole list per status: context for the chips below. */}
       <div
         aria-hidden
-        className="flex h-2 w-full gap-0.5 overflow-hidden rounded-full bg-white/[0.04]"
+        className="flex h-1 w-full gap-0.5 overflow-hidden rounded-full"
+        style={{ backgroundColor: "var(--colorNeutralBackground1Hover)" }}
       >
         {statuses.map((status) => (
           <span
@@ -147,7 +148,7 @@ export function Filters({
               style={{ backgroundColor: status.color }}
             />
             {status.name}
-            <span className="text-xs tabular-nums text-neutral-500">
+            <span className="type-caption1 fg3 tabular-nums">
               {formatPercent(status.percentage)}
             </span>
           </button>
@@ -161,7 +162,7 @@ export function Filters({
           aria-pressed={selectedCategory === null}
           onClick={() => setSelectedCategory(null)}
         >
-          <LayoutGrid size={15} aria-hidden className="text-neutral-400" />
+          <Grid16Regular aria-hidden className="fg2" />
           All
         </button>
         {categories.map((category) => (
@@ -176,7 +177,7 @@ export function Filters({
               )
             }
           >
-            <span aria-hidden className="inline-flex text-[16px] text-neutral-400">
+            <span aria-hidden className="fg2 inline-flex text-[16px]">
               <FluentIcon name={category.icon} />
             </span>
             {category.name}

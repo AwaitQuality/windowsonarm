@@ -55,11 +55,11 @@ export const BlogCard: React.FC<BlogCardProps> = ({ post, className }) => {
       href={`/blog/${post.id}`}
       prefetch={false}
       className={cn(
-        "group surface flex h-full flex-col overflow-hidden outline-none transition-colors hover:border-white/15 hover:bg-white/[0.045] focus-visible:ring-2 focus-visible:ring-blue-400",
+        "group surface surface-interactive fluent-focus flex h-full flex-col overflow-hidden",
         className,
       )}
     >
-      <div className="aspect-[16/9] w-full overflow-hidden bg-white/[0.04]">
+      <div className="aspect-[16/9] w-full overflow-hidden" style={{ backgroundColor: "var(--colorNeutralBackground3)" }}>
         {post.image_url ? (
           // Explicit dimensions plus the aspect box reserve the space before the
           // image loads, so the card below it does not jump.
@@ -70,24 +70,24 @@ export const BlogCard: React.FC<BlogCardProps> = ({ post, className }) => {
             height={360}
             loading="lazy"
             decoding="async"
-            className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
+            className="h-full w-full object-cover"
           />
         ) : (
-          <div className="h-full w-full bg-gradient-to-br from-blue-900/60 to-indigo-950/60" />
+          <div className="h-full w-full" style={{ backgroundColor: "var(--colorBrandBackground2)" }} />
         )}
       </div>
       <div className="flex flex-1 flex-col p-4 sm:p-5">
-        <p className="text-xs text-neutral-500">
+        <p className="type-caption1 fg3">
           <time dateTime={dayjs(post.created_at).toISOString()}>
             {dayjs(post.created_at).format("MMM D, YYYY")}
           </time>
           {" · "}
           {post.author?.username || "Anonymous"}
         </p>
-        <h3 className="mt-2 line-clamp-2 text-base font-semibold leading-snug text-white transition-colors group-hover:text-blue-300">
+        <h3 className="type-subtitle2 fg1 mt-1 line-clamp-2 group-hover:underline">
           {post.title}
         </h3>
-        <p className="mt-2 line-clamp-2 text-sm leading-6 text-neutral-400">
+        <p className="type-body1 fg2 mt-1 line-clamp-2">
           {excerpt}
         </p>
       </div>

@@ -12,14 +12,14 @@ import {
 import { ClerkLoading, GoogleOneTap, useAuth } from "@clerk/nextjs";
 import { SiDiscord, SiGithub } from "@icons-pack/react-simple-icons";
 import {
-  BarChart3,
-  Coffee,
-  LayoutGrid,
-  LogIn,
-  Menu as MenuIcon,
-  Newspaper,
-  X,
-} from "lucide-react";
+  DataBarVertical20Regular,
+  Dismiss20Regular,
+  DrinkCoffee20Regular,
+  Grid20Regular,
+  Navigation20Regular,
+  News20Regular,
+  PersonArrowRight20Regular,
+} from "@fluentui/react-icons";
 import AdminUserButton from "@/components/settings/admin-user-button";
 import { cn } from "@/lib/utils";
 import { absoluteUrl, signInHref } from "@/lib/auth-links";
@@ -28,9 +28,9 @@ import { AddAppButton } from "./add-app-button";
 import { LINKS, PRIMARY_NAV } from "./links";
 
 const NAV_ICONS: Record<string, React.ElementType> = {
-  "/": LayoutGrid,
-  "/#news": Newspaper,
-  "/statistics": BarChart3,
+  "/": Grid20Regular,
+  "/#news": News20Regular,
+  "/statistics": DataBarVertical20Regular,
 };
 
 const isActive = (pathname: string, href: string) => {
@@ -39,11 +39,15 @@ const isActive = (pathname: string, href: string) => {
   return pathname.startsWith(href);
 };
 
+const GithubIcon = () => <SiGithub size={20} />;
+const DiscordIcon = () => <SiDiscord size={20} />;
+
 function AccountSkeleton() {
   return (
     <span
       aria-hidden
-      className="block h-8 w-8 animate-pulse rounded-full bg-white/10"
+      className="block h-8 w-8 animate-pulse rounded-full"
+      style={{ backgroundColor: "var(--colorNeutralBackground1Hover)" }}
     />
   );
 }
@@ -71,15 +75,22 @@ export function SiteHeader() {
     <>
       <a
         href="#main"
-        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-3 focus:z-[60] focus:rounded-lg focus:bg-blue-600 focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-white"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-3 focus:z-[60] focus:rounded focus:px-4 focus:py-2 focus:text-sm focus:font-semibold"
+        style={{ backgroundColor: "var(--colorBrandBackground)", color: "var(--colorNeutralForegroundOnBrand)" }}
       >
         Skip to content
       </a>
-      <header className="sticky top-0 z-50 border-b border-white/[0.06] bg-[#111114]/80 backdrop-blur-xl supports-[backdrop-filter]:bg-[#111114]/70">
+      <header
+        className="sticky top-0 z-50 border-b"
+        style={{
+          backgroundColor: "var(--colorNeutralBackground1)",
+          borderColor: "var(--colorNeutralStroke3)",
+        }}
+      >
         <div className="mx-auto flex h-[var(--header-h)] w-full max-w-7xl items-center gap-2 px-4 sm:gap-3 sm:px-6 lg:px-8">
           <Logo />
 
-          <nav aria-label="Main" className="ml-6 hidden items-center gap-1 md:flex">
+          <nav aria-label="Main" className="ml-6 hidden h-full items-stretch md:flex">
             {PRIMARY_NAV.map(({ href, label }) => {
               const active = isActive(pathname, href);
               return (
@@ -88,12 +99,7 @@ export function SiteHeader() {
                   href={href}
                   prefetch={false}
                   aria-current={active ? "page" : undefined}
-                  className={cn(
-                    "rounded-lg px-3 py-2 text-sm font-medium outline-none transition-colors focus-visible:ring-2 focus-visible:ring-blue-400",
-                    active
-                      ? "bg-white/[0.08] text-white"
-                      : "text-neutral-400 hover:bg-white/[0.05] hover:text-white",
-                  )}
+                  className="nav-tab fluent-focus"
                 >
                   {label}
                 </Link>
@@ -123,7 +129,7 @@ export function SiteHeader() {
               >
                 <SiDiscord size={18} />
               </a>
-              <span aria-hidden className="mx-2 h-5 w-px bg-white/10" />
+              <span aria-hidden className="mx-2 h-5 w-px" style={{ backgroundColor: "var(--colorNeutralStroke2)" }} />
             </div>
 
             <AddAppButton size="sm" className="sm:hidden" label="Add" />
@@ -148,7 +154,7 @@ export function SiteHeader() {
               aria-expanded={menuOpen}
               onClick={() => setMenuOpen(true)}
             >
-              <MenuIcon size={20} />
+              <Navigation20Regular />
             </button>
           </div>
         </div>
@@ -169,7 +175,7 @@ export function SiteHeader() {
                 aria-label="Close menu"
                 onClick={closeMenu}
               >
-                <X size={20} />
+                <Dismiss20Regular />
               </button>
             }
           >
@@ -190,13 +196,11 @@ export function SiteHeader() {
                     onClick={closeMenu}
                     aria-current={active ? "page" : undefined}
                     className={cn(
-                      "flex items-center gap-3 rounded-lg px-3 py-2.5 text-[15px] font-medium transition-colors",
-                      active
-                        ? "bg-white/[0.08] text-white"
-                        : "text-neutral-300 hover:bg-white/[0.05] hover:text-white",
+                      "drawer-item fluent-focus",
+                      active && "drawer-item-active",
                     )}
                   >
-                    <Icon size={18} className="text-neutral-400" aria-hidden />
+                    <Icon aria-hidden />
                     {label}
                   </Link>
                 );
@@ -204,10 +208,10 @@ export function SiteHeader() {
             </nav>
 
             <div className="surface p-4">
-              <p className="text-sm font-semibold text-white">
+              <p className="type-body1 fg1 font-semibold">
                 Help grow the list
               </p>
-              <p className="mt-1 text-[13px] leading-5 text-neutral-400">
+              <p className="type-caption1 fg3 mt-1">
                 Add a missing app, or open any app and vote on whether its
                 status is right.
               </p>
@@ -217,23 +221,23 @@ export function SiteHeader() {
             </div>
 
             <div>
-              <p className="mb-2 px-3 text-xs font-semibold uppercase tracking-wider text-neutral-500">
+              <p className="type-caption1 fg3 mb-1 px-3 font-semibold">
                 Community
               </p>
               <div className="flex flex-col gap-1">
                 {[
-                  { href: LINKS.discord, label: "Discord", Icon: SiDiscord },
-                  { href: LINKS.github, label: "GitHub", Icon: SiGithub },
-                  { href: LINKS.sponsor, label: "Buy us a coffee", Icon: Coffee },
+                  { href: LINKS.discord, label: "Discord", Icon: DiscordIcon },
+                  { href: LINKS.github, label: "GitHub", Icon: GithubIcon },
+                  { href: LINKS.sponsor, label: "Buy us a coffee", Icon: DrinkCoffee20Regular },
                 ].map(({ href, label, Icon }) => (
                   <a
                     key={href}
                     href={href}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="flex items-center gap-3 rounded-lg px-3 py-2.5 text-[15px] text-neutral-300 transition-colors hover:bg-white/[0.05] hover:text-white"
+                    className="drawer-item fluent-focus"
                   >
-                    <Icon size={18} className="text-neutral-400" aria-hidden />
+                    <Icon aria-hidden />
                     {label}
                   </a>
                 ))}
@@ -242,17 +246,17 @@ export function SiteHeader() {
 
             {isLoaded && !isSignedIn && (
               <a href={signIn} className="btn btn-secondary w-full">
-                <LogIn size={16} aria-hidden />
+                <PersonArrowRight20Regular aria-hidden />
                 Sign in
               </a>
             )}
 
-            <div className="flex gap-4 px-3 text-[13px] text-neutral-500">
+            <div className="type-caption1 flex gap-4 px-3">
               <Link
                 href="/privacy-policy"
                 prefetch={false}
                 onClick={closeMenu}
-                className="hover:text-neutral-300"
+                className="fluent-link"
               >
                 Privacy
               </Link>
@@ -260,7 +264,7 @@ export function SiteHeader() {
                 href="/terms-of-service"
                 prefetch={false}
                 onClick={closeMenu}
-                className="hover:text-neutral-300"
+                className="fluent-link"
               >
                 Terms
               </Link>

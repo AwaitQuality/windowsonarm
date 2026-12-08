@@ -89,8 +89,8 @@ export default function ForumMessages({ postId }: ForumMessagesProps) {
 
   if (loading) {
     return (
-      <Card className="mb-8 !rounded-2xl !p-5 sm:!p-6" appearance={"filled-alternative"} size="large">
-        <h2 className="text-lg font-semibold text-white">Discussion</h2>
+      <Card className="mb-8 !rounded-lg !p-5 sm:!p-6" appearance={"filled-alternative"} size="large">
+        <h2 className="type-subtitle1 fg1">Discussion</h2>
         <Text className="mb-4">Loading forum messages</Text>
         <ProgressBar />
       </Card>
@@ -100,11 +100,11 @@ export default function ForumMessages({ postId }: ForumMessagesProps) {
   if (error)
     return (
       <Card
-        className="mb-8 !rounded-2xl !p-5 sm:!p-6"
+        className="mb-8 !rounded-lg !p-5 sm:!p-6"
         appearance={"filled-alternative"}
         size="large"
       >
-        <h2 className="text-lg font-semibold text-white">Discussion</h2>
+        <h2 className="type-subtitle1 fg1">Discussion</h2>
         <Text>Error loading forum messages: {error.message}</Text>
       </Card>
     );
@@ -112,11 +112,11 @@ export default function ForumMessages({ postId }: ForumMessagesProps) {
   if (!messages || messages.length === 0)
     return (
       <Card
-        className="mb-8 !rounded-2xl !p-5 sm:!p-6"
+        className="mb-8 !rounded-lg !p-5 sm:!p-6"
         appearance={"filled-alternative"}
         size="large"
       >
-        <h2 className="mb-2 text-lg font-semibold text-white">Discussion</h2>
+        <h2 className="mb-2 type-subtitle1 fg1">Discussion</h2>
         {discordUrl ? (
           <Text>No forum messages yet.</Text>
         ) : (
@@ -149,12 +149,11 @@ export default function ForumMessages({ postId }: ForumMessagesProps) {
 
   return (
     <Card
-      className="mb-8 !rounded-2xl !p-5 sm:!p-6"
+      className="mb-8 !rounded-lg !p-5 sm:!p-6"
       appearance={"filled-alternative"}
       size="large"
     >
-      <div className="absolute top-0 left-0 right-0 h-24 bg-gradient-to-b from-blue-500/20 to-transparent opacity-70 blur-xl pointer-events-none"></div>
-      <h2 className="text-lg font-semibold text-white">Discussion</h2>
+      <h2 className="type-subtitle1 fg1">Discussion</h2>
       <div className={classes.messageContainer}>
         {messages.map((message) => (
           <Card key={message.id} className={classes.messageCard}>

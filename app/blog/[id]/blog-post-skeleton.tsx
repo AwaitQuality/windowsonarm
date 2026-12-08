@@ -3,14 +3,14 @@ import { Container } from "@/components/ui/container";
 
 export default function BlogPostSkeleton() {
   return (
-    <div className="relative bg-gradient-to-r from-blue-800 to-blue-950">
+    <div className="relative bg-[var(--colorBrandBackground2)]">
       {/* Content */}
       <Container className="relative z-20">
-        <div className="text-white py-12 sm:py-20">
-          <div className="h-16 bg-white/10 animate-pulse rounded-lg w-3/4 mb-6" />
+        <div className="fg1 py-12 sm:py-20">
+          <div className="skeleton h-12 rounded w-3/4 mb-6" />
           <div className="flex items-center space-x-4">
-            <div className="h-5 bg-white/10 animate-pulse rounded w-32" />
-            <div className="h-5 bg-white/10 animate-pulse rounded w-24" />
+            <div className="skeleton h-5 rounded w-32" />
+            <div className="skeleton h-5 rounded w-24" />
           </div>
         </div>
       </Container>

@@ -4,7 +4,13 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import dayjs from "dayjs";
-import { ArrowRight, ChevronUp, Loader2, SearchX, Star } from "lucide-react";
+import {
+  ArrowRight16Regular,
+  ChevronUp20Regular,
+  DocumentSearch24Regular,
+  Star20Regular,
+} from "@fluentui/react-icons";
+import { Spinner } from "@fluentui/react-components";
 import type { InfiniteData, UseInfiniteQueryResult } from "@tanstack/react-query";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useAuth } from "@clerk/nextjs";
@@ -55,7 +61,7 @@ function AppIcon({ post }: { post: FullPost }) {
 
   if (post.icon_url && !failed) {
     return (
-      <span className="grid h-11 w-11 shrink-0 place-items-center overflow-hidden rounded-xl bg-white/[0.06] p-1.5 ring-1 ring-inset ring-white/[0.06]">
+      <span className="app-tile grid h-10 w-10 shrink-0 place-items-center overflow-hidden p-1">
         <img
           src={post.icon_url}
           width={32}
@@ -74,7 +80,7 @@ function AppIcon({ post }: { post: FullPost }) {
   return (
     <span
       aria-hidden
-      className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-gradient-to-br from-neutral-700 to-neutral-800 text-base font-semibold text-neutral-200 ring-1 ring-inset ring-white/[0.06]"
+      className="app-tile type-subtitle2 fg2 grid h-10 w-10 shrink-0 place-items-center"
     >
       {initial}
     </span>
@@ -84,7 +90,7 @@ function AppIcon({ post }: { post: FullPost }) {
 function Author({ post }: { post: FullPost }) {
   const name = post.user?.username || "Anonymous";
   return (
-    <span className={cn(COL.author, "min-w-0 items-center gap-2 text-sm text-neutral-400")}>
+    <span className={cn(COL.author, "type-body1 fg2 min-w-0 items-center gap-2")}>
       {post.user?.imageUrl ? (
         <img
           src={post.user.imageUrl}
@@ -96,7 +102,8 @@ function Author({ post }: { post: FullPost }) {
           className="h-6 w-6 shrink-0 rounded-full"
         />
       ) : (
-        <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-white/10 text-[11px] font-semibold text-neutral-300">
+        <span className="fg2 grid h-6 w-6 shrink-0 place-items-center rounded-full text-[10px] font-semibold"
+          style={{ backgroundColor: "var(--colorNeutralBackground1Hover)" }}>
           {name.charAt(0).toUpperCase()}
         </span>
       )}
@@ -120,7 +127,7 @@ function AppRow({ post, onUpvote }: AppRowProps) {
   const upvotes = post._count?.upvotes ?? 0;
 
   return (
-    <li className="group relative flex items-center gap-3 px-3 py-3 transition-colors hover:bg-white/[0.035] sm:gap-4 sm:px-5">
+    <li className="list-row group relative flex items-center gap-3 px-3 py-2.5 sm:gap-4 sm:px-4">
       <AppIcon post={post} />
 
       <div className="min-w-0 flex-1">
@@ -129,7 +136,7 @@ function AppRow({ post, onUpvote }: AppRowProps) {
           // 40 rows per page: viewport prefetching would fire up to 40 Worker
           // requests per homepage visit, each a full render on the free plan.
           prefetch={false}
-          className="block truncate text-[15px] font-medium text-white outline-none after:absolute after:inset-0 after:content-[''] group-hover:text-blue-300 focus-visible:underline"
+          className="type-body1 fg1 block truncate font-semibold outline-none after:absolute after:inset-0 after:rounded after:content-[''] group-hover:underline focus-visible:after:outline focus-visible:after:outline-2 focus-visible:after:-outline-offset-2 focus-visible:after:outline-[var(--colorStrokeFocus2)]"
         >
           {post.title}
         </Link>
@@ -140,7 +147,7 @@ function AppRow({ post, onUpvote }: AppRowProps) {
             communityVoted={post.community_voted}
             className="relative z-10 sm:hidden"
           />
-          <span className="truncate text-[13px] text-neutral-400">
+          <span className="type-caption1 fg3 truncate">
             {post.company?.trim()}
           </span>
         </div>
@@ -153,11 +160,11 @@ function AppRow({ post, onUpvote }: AppRowProps) {
           className="relative z-10"
         />
       </span>
-      <span className={cn(COL.category, "truncate text-sm text-neutral-400")}>
+      <span className={cn(COL.category, "type-body1 fg2 truncate")}>
         {post.category?.name}
       </span>
       <Author post={post} />
-      <span className={cn(COL.updated, "text-sm tabular-nums text-neutral-500")}>
+      <span className={cn(COL.updated, "type-body1 fg3 tabular-nums")}>
         {dayjs(post.updated_at).format("MMM D, YYYY")}
       </span>
 
@@ -173,13 +180,10 @@ function AppRow({ post, onUpvote }: AppRowProps) {
         onClick={() => onUpvote(post)}
         className={cn(
           COL.votes,
-          "relative z-10 flex h-12 flex-col items-center justify-center rounded-xl border text-xs font-semibold tabular-nums outline-none transition-colors focus-visible:ring-2 focus-visible:ring-blue-400",
-          post.userUpvoted
-            ? "border-blue-400/50 bg-blue-500/15 text-blue-300"
-            : "border-white/10 text-neutral-400 hover:border-white/25 hover:bg-white/[0.06] hover:text-white",
+          "vote-btn fluent-focus relative z-10",
         )}
       >
-        <ChevronUp size={18} strokeWidth={2.5} aria-hidden />
+        <ChevronUp20Regular aria-hidden />
         {upvotes}
       </button>
     </li>
@@ -191,13 +195,13 @@ function SkeletonRows({ count = 8 }: { count?: number }) {
     <>
       {Array.from({ length: count }).map((_, i) => (
         <li key={i} aria-hidden className="flex items-center gap-4 px-3 py-3 sm:px-5">
-          <span className="h-11 w-11 shrink-0 animate-pulse rounded-xl bg-white/[0.06]" />
+          <span className="skeleton h-10 w-10 shrink-0 rounded" />
           <span className="flex-1 space-y-2">
-            <span className="block h-4 w-2/5 animate-pulse rounded bg-white/[0.06]" />
-            <span className="block h-3 w-1/4 animate-pulse rounded bg-white/[0.04]" />
+            <span className="skeleton block h-4 w-2/5 rounded" />
+            <span className="skeleton block h-3 w-1/4 rounded opacity-60" />
           </span>
-          <span className="hidden h-7 w-28 animate-pulse rounded-full bg-white/[0.05] sm:block" />
-          <span className="h-12 w-12 animate-pulse rounded-xl bg-white/[0.04]" />
+          <span className="skeleton hidden h-6 w-28 rounded-full sm:block" />
+          <span className="skeleton h-12 w-12 rounded opacity-60" />
         </li>
       ))}
     </>
@@ -327,8 +331,8 @@ export default function AppList({
   if (isError && posts.length === 0) {
     return (
       <div className="surface flex flex-col items-center gap-3 px-6 py-14 text-center">
-        <p className="font-medium text-white">We couldn&apos;t load the apps.</p>
-        <p className="text-sm text-neutral-400">
+        <p className="type-subtitle2 fg1">We couldn&apos;t load the apps.</p>
+        <p className="type-body1 fg2">
           Check your connection and try again.
         </p>
         <button type="button" className="btn btn-secondary mt-2" onClick={() => refetch()}>
@@ -346,9 +350,9 @@ export default function AppList({
         {/* Column headings, from the width where columns appear. */}
         <div
           aria-hidden
-          className="hidden items-center gap-4 border-b border-white/[0.06] px-5 py-2.5 text-[11px] font-semibold uppercase tracking-wider text-neutral-500 sm:flex"
+          className="hairline type-body1 fg2 hidden items-center gap-4 border-b px-4 py-2 font-semibold sm:flex"
         >
-          <span className="w-11 shrink-0" />
+          <span className="w-10 shrink-0" />
           <span className="flex-1">App</span>
           <span className={COL.status}>Status</span>
           <span className={COL.category}>Category</span>
@@ -359,13 +363,13 @@ export default function AppList({
 
         {isEmpty ? (
           <div className="flex flex-col items-center px-6 py-14 text-center">
-            <span className="grid h-12 w-12 place-items-center rounded-full bg-white/[0.06] text-neutral-400">
-              <SearchX size={22} aria-hidden />
+            <span className="fg3 grid place-items-center text-[48px]">
+              <DocumentSearch24Regular aria-hidden />
             </span>
-            <p className="mt-4 text-lg font-semibold text-white">
+            <p className="type-subtitle1 fg1 mt-3">
               {search ? <>No apps match “{search}”</> : "No apps match these filters"}
             </p>
-            <p className="mt-1 max-w-md text-sm text-neutral-400">
+            <p className="type-body1 fg2 mt-1 max-w-md">
               It might not be on the list yet. Add it and the community will
               help figure out how it runs on ARM.
             </p>
@@ -383,33 +387,29 @@ export default function AppList({
             aria-label="Apps"
             aria-busy={isPending || isPlaceholderData}
             className={cn(
-              "divide-y divide-white/[0.05] transition-opacity",
+              "list-divide transition-opacity",
               isPlaceholderData && "opacity-60",
             )}
           >
-            <li className="px-3 py-2.5 sm:px-5">
+            <li className="px-3 py-2 sm:px-4">
               <a
                 href={PROMOTE_HREF}
-                className="group/promo flex items-center gap-3 rounded-xl border border-blue-400/15 bg-gradient-to-r from-blue-500/[0.08] via-indigo-500/[0.06] to-transparent px-3 py-2.5 transition-colors hover:border-blue-400/30 sm:px-4"
+                className="promo-banner fluent-focus flex items-center gap-3 px-3 py-2"
               >
-                <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-blue-500/15 text-blue-300">
-                  <Star size={16} aria-hidden />
+                <span className="fg-brand grid shrink-0 place-items-center text-[20px]">
+                  <Star20Regular aria-hidden />
                 </span>
-                <span className="min-w-0 flex-1 text-sm">
-                  <span className="font-medium text-neutral-100">
+                <span className="type-body1 min-w-0 flex-1">
+                  <span className="fg1 font-semibold">
                     Promote your Windows on ARM app
                   </span>
-                  <span className="hidden text-neutral-400 md:inline">
+                  <span className="fg2 hidden md:inline">
                     {" "}— get featured at the top of the list and reach thousands of ARM users.
                   </span>
                 </span>
-                <span className="flex shrink-0 items-center gap-1 text-sm font-medium text-blue-300">
+                <span className="type-body1 fg-brand flex shrink-0 items-center gap-1 font-semibold">
                   <span className="hidden sm:inline">Contact us</span>
-                  <ArrowRight
-                    size={16}
-                    aria-hidden
-                    className="transition-transform group-hover/promo:translate-x-0.5"
-                  />
+                  <ArrowRight16Regular aria-hidden />
                 </span>
               </a>
             </li>
@@ -446,8 +446,8 @@ export default function AppList({
         </div>
       )}
       {isFetchingNextPage && (
-        <p className="mt-4 flex items-center justify-center gap-2 text-sm text-neutral-400">
-          <Loader2 size={16} className="animate-spin" aria-hidden />
+        <p className="type-body1 fg2 mt-4 flex items-center justify-center gap-2">
+          <Spinner size="extra-tiny" aria-hidden />
           Loading more apps…
         </p>
       )}
@@ -455,8 +455,8 @@ export default function AppList({
       {!isEmpty && !isPending && (
         <div className="surface mt-6 flex flex-col items-start gap-4 p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6">
           <div>
-            <p className="font-semibold text-white">Can&apos;t find your app?</p>
-            <p className="mt-1 text-sm text-neutral-400">
+            <p className="type-subtitle2 fg1">Can&apos;t find your app?</p>
+            <p className="type-body1 fg2 mt-1">
               Add it in about a minute — the community will help test it.
             </p>
           </div>

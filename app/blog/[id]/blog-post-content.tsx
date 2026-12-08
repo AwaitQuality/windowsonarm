@@ -80,7 +80,7 @@ export default function BlogPostContent({ post }: BlogPostContentProps) {
         className={`relative ${
           post.image_url
             ? "bg-neutral-900"
-            : "bg-gradient-to-r from-blue-800 to-blue-950"
+            : "bg-[var(--colorBrandBackground2)]"
         }`}
       >
         {post.image_url && (
@@ -102,22 +102,22 @@ export default function BlogPostContent({ post }: BlogPostContentProps) {
 
         {/* Content */}
         <Container className="relative z-20">
-          <div className="text-white py-12 sm:py-20">
+          <div className="fg1 py-12 sm:py-20">
             <div className="mb-6">
               <Link
                 href="/#news"
                 prefetch={false}
-                className="inline-flex items-center gap-1.5 text-sm text-neutral-300 transition-colors hover:text-white"
+                className="inline-flex items-center gap-1.5 text-sm fg2 transition-colors hover:underline"
               >
                 <ArrowLeftRegular aria-hidden />
                 All news
               </Link>
             </div>
-            <h1 className="max-w-4xl text-balance text-3xl font-semibold leading-tight tracking-tight sm:text-4xl lg:text-5xl">
+            <h1 className="type-title2 sm:type-title1 lg:type-largetitle max-w-4xl text-balance">
               {post.title}
             </h1>
             <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
-              <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-neutral-200">
+              <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm fg1">
                 <Caption1 className="flex items-center">
                   <CalendarRegular className="mr-2" />
                   {dayjs(post.created_at).format("MMMM D, YYYY")}
@@ -133,7 +133,7 @@ export default function BlogPostContent({ post }: BlogPostContentProps) {
                     icon={<EditRegular />}
                     appearance="subtle"
                     size="small"
-                    className="!text-neutral-300 hover:!bg-white/10"
+                    className="!fg2"
                     onClick={() => setIsEditDialogOpen(true)}
                   >
                     Edit
@@ -157,20 +157,20 @@ export default function BlogPostContent({ post }: BlogPostContentProps) {
       {/* Content */}
       <Container>
         <div className="mx-auto max-w-4xl py-8 sm:py-12">
-          <Card className="mb-8 !p-5 sm:!p-8 !rounded-2xl" appearance="filled-alternative">
+          <Card className="mb-8 !p-5 sm:!p-8 !rounded-lg" appearance="filled-alternative">
             <div className="prose dark:prose-invert max-w-none">
               <GlobalMarkdown>{post.content}</GlobalMarkdown>
             </div>
           </Card>
 
           {/* In-article Ad */}
-          <Card className="mb-8 !p-5 sm:!p-8 !rounded-2xl" appearance="filled-alternative">
+          <Card className="mb-8 !p-5 sm:!p-8 !rounded-lg" appearance="filled-alternative">
             <GoogleAdsense type="in-article" className="w-full" />
           </Card>
 
           {/* Comments */}
-          <Card className="!p-5 sm:!p-8 !rounded-2xl" appearance="filled-alternative">
-            <h2 className="mb-4 text-lg font-semibold text-white">Comments</h2>
+          <Card className="!p-5 sm:!p-8 !rounded-lg" appearance="filled-alternative">
+            <h2 className="mb-4 type-subtitle1 fg1">Comments</h2>
             <Giscus
               repo="AwaitQuality/windowsonarm"
               repoId="R_kgDOMUHZaw"
@@ -219,7 +219,7 @@ export default function BlogPostContent({ post }: BlogPostContentProps) {
                   </Button>
                   <Button
                     appearance="primary"
-                    className="!bg-red-600 !text-white hover:!bg-red-700"
+                    className="!bg-red-600 !fg1 hover:!bg-red-700"
                     onClick={handleDelete}
                   >
                     Delete
