@@ -129,7 +129,7 @@ export default function HomeView({
             />
 
             <div className="mt-4 flex flex-wrap items-center gap-2">
-              <AddAppButton />
+              <AddAppButton size="lg" />
               <ShareButton />
             </div>
           </div>

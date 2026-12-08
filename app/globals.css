@@ -124,6 +124,21 @@ body {
   -moz-osx-font-smoothing: grayscale;
 }
 
+/* iOS Safari zooms the page into any focused field whose text is under 16px,
+   and Fluent's medium-size Input, Textarea and Select use 14px. Inside a
+   Fluent Dialog (fixed surface, page scroll locked) that zoom fights the
+   keyboard: the field gets focus, the page zooms, and the keyboard closes
+   again before it finishes opening. 16px on touch screens stops the zoom
+   without disabling pinch-to-zoom. !important because Fluent's own classes
+   are more specific than these element selectors. */
+@media (pointer: coarse) {
+  input,
+  textarea,
+  select {
+    font-size: max(16px, 1em) !important;
+  }
+}
+
 /* Fluent's focus indicator: a 2px stroke in colorStrokeFocus2, keyboard only. */
 .fluent-focus:focus-visible,
 .btn:focus-visible,
