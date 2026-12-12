@@ -370,8 +370,8 @@ export default function AppList({
               {search ? <>No apps match “{search}”</> : "No apps match these filters"}
             </p>
             <p className="type-body1 fg2 mt-1 max-w-md">
-              It might not be on the list yet. Add it and the community will
-              help figure out how it runs on ARM.
+              It might not be on the list yet. If you know how it runs on ARM,
+              add it and it goes live straight away.
             </p>
             <div className="mt-6 flex flex-wrap justify-center gap-2">
               <AddAppButton />
