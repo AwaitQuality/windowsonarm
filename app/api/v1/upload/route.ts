@@ -5,8 +5,9 @@ import { getCloudflareContext } from "@opennextjs/cloudflare";
 import { auth } from "@clerk/nextjs/server";
 // Import polyfill before AWS SDK to provide DOMParser in Edge Runtime
 import "@/lib/polyfills";
-import { PutObjectCommand, S3Client } from "@aws-sdk/client-s3";
+import { PutObjectCommand } from "@aws-sdk/client-s3";
 import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
+import { createR2Client } from "@/lib/backend/storage/r2-client";
 import {
   EXTENSION_BY_CONTENT_TYPE,
   FileUploadResponse,
@@ -30,20 +31,10 @@ export async function POST(request: NextRequest) {
     const { contentType, size } = parsed.data;
     const { env } = await getCloudflareContext({ async: true });
 
-    const s3Client = new S3Client({
-      region: "auto",
+    const s3Client = createR2Client({
       endpoint: env.R2_ENDPOINT,
-      credentials: {
-        accessKeyId: env.R2_ACCESS_KEY_ID,
-        secretAccessKey: env.R2_SECRET_ACCESS_KEY,
-      },
-      // Since @aws-sdk/client-s3 3.729 the SDK adds a CRC32 checksum to every
-      // PutObject by default. For a presigned URL it is computed at signing
-      // time, over an empty body, and baked into the query string
-      // (x-amz-checksum-crc32=AAAAAA==). R2 then rejects the browser's real
-      // upload, and with it the whole "Request an app" submission.
-      requestChecksumCalculation: "WHEN_REQUIRED",
-      responseChecksumValidation: "WHEN_REQUIRED",
+      accessKeyId: env.R2_ACCESS_KEY_ID,
+      secretAccessKey: env.R2_SECRET_ACCESS_KEY,
     });
 
     // The key is fully server-derived: a client-supplied filename could contain
