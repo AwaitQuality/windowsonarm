@@ -119,7 +119,7 @@ export default function HomeView({
             <p className="type-body2 fg2 mt-3 max-w-2xl text-pretty">
               Check whether your apps and games run natively, through
               emulation, or not at all on Snapdragon-powered Windows PCs —
-              tested and voted on by the community.
+              reported and voted on by the community.
             </p>
 
             <SearchField

@@ -1,6 +1,7 @@
 import { cached } from "@/lib/backend/cache";
 import getPrisma from "@/lib/db/prisma";
 import { getCloudflareContext } from "@opennextjs/cloudflare";
+import { PENDING_STATUS_ID } from "@/lib/schemas/post";
 
 /** One row per calendar day, bucketed by SQLite rather than in JS. */
 interface DailyPostCountRow {
@@ -106,6 +107,11 @@ const computeStatistics = async () => {
 
   // Get apps per status with percentages
   const statusCounts = await prisma.status.findMany({
+    // "Under Review" is admin-only now, so it is only worth a row when an
+    // admin has actually moved posts into it.
+    where: {
+      OR: [{ id: { not: PENDING_STATUS_ID } }, { effective_posts: { some: {} } }],
+    },
     select: {
       name: true,
       color: true,

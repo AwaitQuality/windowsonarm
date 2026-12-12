@@ -61,9 +61,9 @@ const ContributeForm: React.FC<ContributeFormProps> = ({
         <DialogTitle>Add an app</DialogTitle>
         <DialogContent className={"flex flex-col gap-6"}>
           <p className="text-sm fg3">
-            Fill in what you know. If you haven&apos;t tested it on ARM yet,
-            pick <strong className="fg1">Ask the community to
-            test</strong> — other users will vote on how it runs.
+            Your app is published as soon as you submit it, with the status
+            you pick. Only add apps you have run on Windows on ARM yourself, or
+            whose ARM support you know for sure.
           </p>
 
           <Section step={1} title="The app">
@@ -113,15 +113,12 @@ const ContributeForm: React.FC<ContributeFormProps> = ({
               label={"Status"}
               name={"status_hint"}
               description={
-                "Native = built for ARM. Emulated = runs through Prism emulation. Not sure? Ask the community to test."
+                "Required. Native = built for ARM. Emulated = runs through Prism emulation. Pick the one you have seen yourself."
               }
             >
               <option value={""}>Choose a status</option>
-              <option key={PENDING_STATUS_ID} value={PENDING_STATUS_ID}>
-                I&apos;m not sure — ask the community to test
-              </option>
               {info?.status
-                .filter((s) => s.id >= 0)
+                .filter((s) => s.id !== PENDING_STATUS_ID)
                 .map((status) => (
                   <option key={status.id} value={status.id}>
                     {status.name} — {status.text}

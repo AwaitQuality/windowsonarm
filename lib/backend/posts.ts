@@ -21,8 +21,8 @@ export interface ListPostsOptions {
   userId?: string | null;
   /**
    * Whether pending submissions may appear. They are excluded from the default
-   * listing but reachable through the "Under Review" filter, which is how the
-   * community finds the apps that asked to be tested.
+   * listing but reachable through the "Under Review" filter. Public submissions
+   * no longer start there; only an admin can move a post into it.
    */
   includePending?: boolean;
 }

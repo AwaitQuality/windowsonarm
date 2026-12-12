@@ -1,6 +1,11 @@
 import { z } from "zod";
 
-/** Status id used for posts that have not been reviewed by an admin yet. */
+/**
+ * Status id of the "Under Review" pseudo-status. Public submissions no longer
+ * use it: they publish straight away with the status the submitter picked.
+ * It stays because an admin can still move a post into it to hide it from the
+ * public listing.
+ */
 export const PENDING_STATUS_ID = -1;
 
 /** Number of votes a single status needs before the community decides it. */
@@ -22,7 +27,12 @@ export const createPostSchema = z.object({
   app_url: optionalUrl,
   community_url: optionalUrl,
   banner_url: optionalUrl,
-  status_hint: z.string(),
+  // Required, and must be a real status: a submission publishes immediately
+  // with this status, so "not sure" is not an answer. The route also checks the
+  // id exists, because the client only ever sees the cached status list.
+  status_hint: z
+    .string({ required_error: "Choose how the app runs on ARM" })
+    .regex(/^\d+$/, { message: "Choose how the app runs on ARM" }),
   icon_url: optionalText,
   categoryId: z.string(),
 });
@@ -48,8 +58,8 @@ export type UpdatePostInput = z.infer<typeof updatePostSchema>;
  * Admin-authored creation, for POST /api/v1/admin/posts.
  *
  * Differs from `createPostSchema` in three ways, all of them because the author
- * is trusted: the status is set directly instead of being forced to PENDING,
- * `status_hint` arrives as a number rather than a form string, and the post can
+ * is trusted: the status may be any status, "Under Review" included,
+ * `status_hint` is optional and arrives as a number rather than a form string, and the post can
  * be attributed to another user (for imports and backfills).
  */
 export const adminCreatePostSchema = z.object({

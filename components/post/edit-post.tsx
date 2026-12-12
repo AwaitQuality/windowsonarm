@@ -207,7 +207,7 @@ export default function EditPost({ post, info, className }: EditPostProps) {
                     <Card appearance="outline" size="small">
                       <Text>
                         {post.status_hint === -1
-                          ? "Ask community to test"
+                          ? "None given"
                           : info?.status.find((s) => s.id === post.status_hint)
                               ?.name || "No status hint"}
                       </Text>

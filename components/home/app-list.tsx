@@ -457,7 +457,7 @@ export default function AppList({
           <div>
             <p className="type-subtitle2 fg1">Can&apos;t find your app?</p>
             <p className="type-body1 fg2 mt-1">
-              Add it in about a minute — the community will help test it.
+              Add it in about a minute. You just need to know how it runs on ARM.
             </p>
           </div>
           <AddAppButton />

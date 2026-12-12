@@ -79,12 +79,12 @@ const STEPS = [
   {
     icon: AddCircleRegular,
     title: "Tell us about the app",
-    text: "Name, category and how it runs on ARM. Not sure? Ask the community to test it.",
+    text: "Name, category and how it runs on ARM. You need to know its status to add it.",
   },
   {
     icon: PeopleCommunityRegular,
-    title: "The community verifies",
-    text: "Other ARM users vote on the status, and the list updates on its own.",
+    title: "It goes live right away",
+    text: "Your app is listed straight away. Other ARM users can vote to correct the status if they see something different.",
   },
 ];
 
@@ -194,7 +194,7 @@ export function ContributeProvider({ children }: { children: React.ReactNode }) 
       setSelectedFile(null);
       notify(
         "Thanks for contributing!",
-        "Your app was submitted. An admin or the community will verify it — this can take up to a week.",
+        "Your app is now live on the list with the status you picked.",
         "success",
       );
       if (iconUploadError) {

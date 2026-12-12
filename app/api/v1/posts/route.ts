@@ -81,16 +81,18 @@ export async function POST(request: NextRequest) {
 
     const prisma = getPrisma(env.DB);
 
-    const status = await prisma.status.findUnique({
-      where: {
-        id: PENDING_STATUS_ID,
-      },
-    });
+    const statusId = parseInt(validatedData.status_hint, 10);
+
+    // The submitter's status is published as-is, so it has to be a real,
+    // public status. "Under Review" is admin-only now.
+    const status =
+      statusId === PENDING_STATUS_ID
+        ? null
+        : await prisma.status.findUnique({ where: { id: statusId } });
 
     if (!status) {
-      // Missing seed data is a server misconfiguration, not a bad request.
-      return ErrorResponse.json("Submissions are unavailable right now", {
-        status: 500,
+      return ErrorResponse.json("Choose how the app runs on ARM", {
+        status: 400,
       });
     }
 
@@ -104,12 +106,12 @@ export async function POST(request: NextRequest) {
         community_url: validatedData.community_url || null,
         banner_url: validatedData.banner_url || null,
         icon_url: validatedData.icon_url || null,
-        status_hint: validatedData.status_hint
-          ? parseInt(validatedData.status_hint)
-          : null,
-        status_id: PENDING_STATUS_ID,
-        // New posts start pending; the community can only move this once it votes.
-        effective_status_id: PENDING_STATUS_ID,
+        // Kept as the submitter's implicit status vote, so the community still
+        // needs to agree before it can override the published status.
+        status_hint: status.id,
+        // No review step: the app goes live with the status the submitter chose.
+        status_id: status.id,
+        effective_status_id: status.id,
         user_id: userId,
         tags: {
           connectOrCreate:
@@ -132,7 +134,7 @@ export async function POST(request: NextRequest) {
         env.DISCORD_FORUM_CHANNEL_ID,
         {
           name: `Discussion for ${post.title}`,
-          content: `A new app has been added: ${post.title}\n\nDescription: ${post.description}\n\nDiscuss this app here!`,
+          content: `A new app has been added: ${post.title}\n\nStatus: ${status.name}\n\nDescription: ${post.description}\n\nDiscuss this app here!`,
         }
       );
 

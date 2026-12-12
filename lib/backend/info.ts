@@ -20,9 +20,9 @@ export const getInfo = cached(
     // $queryRaw returns raw column names, so "idx" is aliased to the model's
     // `index`, and `text`/`icon` were previously absent and read as undefined.
     //
-    // Every status is listed, "Under Review" (-1) included: 28% of posts are
-    // awaiting review and most of them explicitly asked the community to test
-    // them, so the filter has to offer a way to reach them. The denominator is
+    // Every status is listed, "Under Review" (-1) included, so a post an admin
+    // moved there can still be reached through the filter (the chips hide any
+    // status that has no posts). The denominator is
     // therefore every post, and the percentages describe the whole catalogue.
     const status = await prisma.$queryRaw<StatusWithPercentage[]>`
         SELECT

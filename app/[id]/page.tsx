@@ -64,7 +64,7 @@ export default async function AppPage(props: { params: Promise<{ id: string }> }
   if (!app) notFound();
 
   // Pending submissions stay readable: most of them explicitly asked the
-  // community to test them, and the ballot on this page is how that happens.
+  // community to vote on them, and the ballot on this page is how that happens.
   // They are excluded from the default listing and from the sitemap, not hidden.
 
   // `app` and `info` cross the server/client boundary as-is: the RSC payload

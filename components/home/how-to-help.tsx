@@ -9,7 +9,7 @@ import {
 } from "@fluentui/react-icons";
 import { AddAppButton } from "@/components/site/add-app-button";
 import { LINKS } from "@/components/site/links";
-import { COMMUNITY_VOTE_THRESHOLD, PENDING_STATUS_ID } from "@/lib/schemas/post";
+import { COMMUNITY_VOTE_THRESHOLD } from "@/lib/schemas/post";
 
 function HelpCard({
   icon,
@@ -56,8 +56,8 @@ export function HowToHelp() {
           title="Add a missing app"
           action={<AddAppButton />}
         >
-          Not on the list? Submit it in about a minute. Unsure how it runs? The
-          community will test it.
+          Not on the list? If you know how it runs on ARM, submit it in about a
+          minute and it goes live straight away.
         </HelpCard>
 
         <HelpCard
@@ -65,11 +65,11 @@ export function HowToHelp() {
           title="Confirm or correct a status"
           action={
             <Link
-              href={`/?status=${PENDING_STATUS_ID}#apps`}
+              href="/#apps"
               prefetch={false}
               className="btn btn-secondary"
             >
-              Apps waiting for votes
+              Browse the apps
               <ArrowRight16Regular aria-hidden />
             </Link>
           }
